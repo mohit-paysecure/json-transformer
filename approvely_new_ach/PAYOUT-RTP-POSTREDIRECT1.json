@@ -103,38 +103,6 @@
               }
             ],
             "required": true
-          },
-          {
-            "key": "normalizedAccount",
-            "hidden": true,
-            "storeIn": "approvelyAch",
-            "value": "{{payout.beneficiaryDetail.bankAccountNumber}}",
-            "operations": [
-              {
-                "name": "STRING_REPLACE",
-                "params": {
-                  "target": "\\s+",
-                  "replacement": "",
-                  "occurrence": "REGEX_ALL"
-                }
-              }
-            ]
-          },
-          {
-            "key": "accountLast4",
-            "hidden": true,
-            "storeIn": "approvelyAch",
-            "value": "{{store.approvelyAch.normalizedAccount}}",
-            "operations": [
-              {
-                "name": "STRING_REPLACE",
-                "params": {
-                  "target": "^.*(.{4})$",
-                  "replacement": "$1",
-                  "occurrence": "REGEX_FIRST"
-                }
-              }
-            ]
           }
         ],
         "operations": [
@@ -198,6 +166,52 @@
           {
             "key": "pspToken",
             "value": "{{store.approvelyAch.resolvedResponseToken}}"
+          },
+          {
+            "key": "kycStatus",
+            "value": "{{pspResponse0.withdrawer.verification.status}}",
+            "operations": [
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": "approved",
+                      "to": "approved"
+                    },
+                    {
+                      "from": "APPROVED",
+                      "to": "approved"
+                    },
+                    {
+                      "from": "pending",
+                      "to": "pending"
+                    },
+                    {
+                      "from": "PENDING",
+                      "to": "pending"
+                    },
+                    {
+                      "from": "rejected",
+                      "to": "reject"
+                    },
+                    {
+                      "from": "reject",
+                      "to": "rejected"
+                    },
+                    {
+                      "from": "REJECTED",
+                      "to": "rejected"
+                    },
+                    {
+                      "from": "REJECT",
+                      "to": "rejected"
+                    }
+                  ],
+                  "defaultValue": "pending"
+                }
+              }
+            ]
           },
           {
             "key": "code",
@@ -602,6 +616,52 @@
             ]
           },
           {
+            "key": "kycStatus",
+            "value": "{{pspResponse0.withdrawer.verification.status}}",
+            "operations": [
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": "approved",
+                      "to": "approved"
+                    },
+                    {
+                      "from": "APPROVED",
+                      "to": "approved"
+                    },
+                    {
+                      "from": "pending",
+                      "to": "pending"
+                    },
+                    {
+                      "from": "PENDING",
+                      "to": "pending"
+                    },
+                    {
+                      "from": "rejected",
+                      "to": "reject"
+                    },
+                    {
+                      "from": "reject",
+                      "to": "rejected"
+                    },
+                    {
+                      "from": "REJECTED",
+                      "to": "rejected"
+                    },
+                    {
+                      "from": "REJECT",
+                      "to": "rejected"
+                    }
+                  ],
+                  "defaultValue": "pending"
+                }
+              }
+            ]
+          },
+          {
             "key": "code",
             "mappings": [
               {
@@ -999,6 +1059,52 @@
                     }
                   ],
                   "defaultValue": false
+                }
+              }
+            ]
+          },
+          {
+            "key": "kycStatus",
+            "value": "{{pspResponse0.withdrawer.verification.status}}",
+            "operations": [
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": "approved",
+                      "to": "approved"
+                    },
+                    {
+                      "from": "APPROVED",
+                      "to": "approved"
+                    },
+                    {
+                      "from": "pending",
+                      "to": "pending"
+                    },
+                    {
+                      "from": "PENDING",
+                      "to": "pending"
+                    },
+                    {
+                      "from": "rejected",
+                      "to": "reject"
+                    },
+                    {
+                      "from": "reject",
+                      "to": "rejected"
+                    },
+                    {
+                      "from": "REJECTED",
+                      "to": "rejected"
+                    },
+                    {
+                      "from": "REJECT",
+                      "to": "rejected"
+                    }
+                  ],
+                  "defaultValue": "pending"
                 }
               }
             ]
