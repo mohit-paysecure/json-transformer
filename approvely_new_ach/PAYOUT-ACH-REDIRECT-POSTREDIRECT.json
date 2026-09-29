@@ -223,6 +223,88 @@
             ]
           },
           {
+            "key": "mergedMidAchTokens",
+            "skipIf": "{{store.approvelyAch.isBankAccountTokenPresent}}",
+            "hidden": true,
+            "storeIn": "approvelyAch",
+            "mappings": [
+              {
+                "key": "map",
+                "value": "{{store.approvelyAch.midAchTokens}}"
+              },
+              {
+                "key": "key",
+                "value": "{{store.approvelyAch.bankAccountDiff.key}}"
+              },
+              {
+                "key": "value",
+                "value": "{{store.approvelyAch.bankAccountDiff.value}}"
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              },
+              {
+                "name": "UPSERT_ENTRY"
+              }
+            ]
+          },
+          {
+            "key": "mergedAllAchTokens",
+            "hidden": true,
+            "storeIn": "approvelyAch",
+            "skipIf": "{{store.approvelyAch.isBankAccountTokenPresent}}",
+            "mappings": [
+              {
+                "key": "map",
+                "value": "{{store.approvelyAch.previouslyUsedContext.customer.financialDetails.achTokens}}"
+              },
+              {
+                "key": "key",
+                "value": "{{bankTransaction.midName}}"
+              },
+              {
+                "key": "value",
+                "value": "{{store.approvelyAch.mergedMidAchTokens}}"
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              },
+              {
+                "name": "UPSERT_ENTRY"
+              }
+            ]
+          },
+          {
+            "key": "saveCustomerToken",
+            "hidden": true,
+            "storeIn": "approvelyAch",
+            "skipIf": "{{store.approvelyAch.isBankAccountTokenPresent}}",
+            "mappings": [
+              {
+                "key": "payoutId",
+                "value": "{{payout.payoutId}}",
+                "required": true
+              },
+              {
+                "key": "customer.financialDetails.achTokens",
+                "value": "{{store.approvelyAch.mergedAllAchTokens}}",
+                "required": true
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              },
+              {
+                "name": "UPDATE_CUSTOMER"
+              }
+            ]
+          },
+          {
             "key": "newBankToken",
             "hidden": true,
             "storeIn": "approvelyAch",
@@ -281,6 +363,20 @@
           {
             "key": "bankTokenAuthenticated",
             "value": "{{store.approvelyAch.canUseResolvedToken}}"
+          },
+          {
+            "key": "tempObject",
+            "mappings": [
+              {
+                "key": "accountLast4FromBank",
+                "value": "{{store.approvelyAch.bankAccountDiff.key}}"
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              }
+            ]
           },
           {
             "key": "code",
@@ -776,6 +872,102 @@
             "value": "{{store.approvelyAch.canUseResolvedToken}}"
           },
           {
+            "key": "tempObject",
+            "mappings": [
+              {
+                "key": "accountLast4FromBank",
+                "value": "{{store.approvelyAch.bankAccountDiff.key}}"
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              }
+            ]
+          },
+          {
+            "key": "mergedMidAchTokens",
+            "skipIf": "{{store.approvelyAch.isBankAccountTokenPresent}}",
+            "hidden": true,
+            "storeIn": "approvelyAch",
+            "mappings": [
+              {
+                "key": "map",
+                "value": "{{store.approvelyAch.midAchTokens}}"
+              },
+              {
+                "key": "key",
+                "value": "{{store.approvelyAch.bankAccountDiff.key}}"
+              },
+              {
+                "key": "value",
+                "value": "{{store.approvelyAch.bankAccountDiff.value}}"
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              },
+              {
+                "name": "UPSERT_ENTRY"
+              }
+            ]
+          },
+          {
+            "key": "mergedAllAchTokens",
+            "hidden": true,
+            "storeIn": "approvelyAch",
+            "skipIf": "{{store.approvelyAch.isBankAccountTokenPresent}}",
+            "mappings": [
+              {
+                "key": "map",
+                "value": "{{store.approvelyAch.previouslyUsedContext.customer.financialDetails.achTokens}}"
+              },
+              {
+                "key": "key",
+                "value": "{{bankTransaction.midName}}"
+              },
+              {
+                "key": "value",
+                "value": "{{store.approvelyAch.mergedMidAchTokens}}"
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              },
+              {
+                "name": "UPSERT_ENTRY"
+              }
+            ]
+          },
+          {
+            "key": "saveCustomerToken",
+            "hidden": true,
+            "storeIn": "approvelyAch",
+            "skipIf": "{{store.approvelyAch.isBankAccountTokenPresent}}",
+            "mappings": [
+              {
+                "key": "payoutId",
+                "value": "{{payout.payoutId}}",
+                "required": true
+              },
+              {
+                "key": "customer.financialDetails.achTokens",
+                "value": "{{store.approvelyAch.mergedAllAchTokens}}",
+                "required": true
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              },
+              {
+                "name": "UPDATE_CUSTOMER"
+              }
+            ]
+          },
+          {
             "key": "code",
             "mappings": [
               {
@@ -1250,6 +1442,102 @@
           {
             "key": "bankTokenAuthenticated",
             "value": "{{store.approvelyAch.canUseResolvedToken}}"
+          },
+          {
+            "key": "tempObject",
+            "mappings": [
+              {
+                "key": "accountLast4FromBank",
+                "value": "{{store.approvelyAch.bankAccountDiff.key}}"
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              }
+            ]
+          },
+          {
+            "key": "mergedMidAchTokens",
+            "skipIf": "{{store.approvelyAch.isBankAccountTokenPresent}}",
+            "hidden": true,
+            "storeIn": "approvelyAch",
+            "mappings": [
+              {
+                "key": "map",
+                "value": "{{store.approvelyAch.midAchTokens}}"
+              },
+              {
+                "key": "key",
+                "value": "{{store.approvelyAch.bankAccountDiff.key}}"
+              },
+              {
+                "key": "value",
+                "value": "{{store.approvelyAch.bankAccountDiff.value}}"
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              },
+              {
+                "name": "UPSERT_ENTRY"
+              }
+            ]
+          },
+          {
+            "key": "mergedAllAchTokens",
+            "hidden": true,
+            "storeIn": "approvelyAch",
+            "skipIf": "{{store.approvelyAch.isBankAccountTokenPresent}}",
+            "mappings": [
+              {
+                "key": "map",
+                "value": "{{store.approvelyAch.previouslyUsedContext.customer.financialDetails.achTokens}}"
+              },
+              {
+                "key": "key",
+                "value": "{{bankTransaction.midName}}"
+              },
+              {
+                "key": "value",
+                "value": "{{store.approvelyAch.mergedMidAchTokens}}"
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              },
+              {
+                "name": "UPSERT_ENTRY"
+              }
+            ]
+          },
+          {
+            "key": "saveCustomerToken",
+            "hidden": true,
+            "storeIn": "approvelyAch",
+            "skipIf": "{{store.approvelyAch.isBankAccountTokenPresent}}",
+            "mappings": [
+              {
+                "key": "payoutId",
+                "value": "{{payout.payoutId}}",
+                "required": true
+              },
+              {
+                "key": "customer.financialDetails.achTokens",
+                "value": "{{store.approvelyAch.mergedAllAchTokens}}",
+                "required": true
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              },
+              {
+                "name": "UPDATE_CUSTOMER"
+              }
+            ]
           },
           {
             "key": "code",

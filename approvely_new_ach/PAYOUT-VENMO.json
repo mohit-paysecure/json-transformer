@@ -1512,6 +1512,30 @@
       "body": {
         "mappings": [
           {
+            "_comment": "CHECK_IF_NULL returns true when the path is ABSENT, so the VALUE_MAPPER inverts it: hasVenmoObject is true only when withdrawer.venmo actually came back. Same idiom as isPhoneAlreadyLinked in step 0.",
+            "key": "hasVenmoObject",
+            "hidden": true,
+            "storeIn": "approvelyVenmo",
+            "value": "{{pspResponse3.withdrawer.venmo}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_NULL"
+              },
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": false,
+                      "to": true
+                    }
+                  ],
+                  "defaultValue": false
+                }
+              }
+            ]
+          },
+          {
             "key": "resolvedResponseTokenAfterLink",
             "hidden": true,
             "storeIn": "approvelyVenmo",
@@ -1534,50 +1558,120 @@
             "value": "{{store.approvelyVenmo.resolvedResponseTokenAfterLink}}"
           },
           {
+            "_comment": "Fails outright when withdrawer.venmo is absent: the link step did not produce an account.",
             "key": "code",
-            "value": "{{store.approvelyVenmo.resolvedResponseTokenAfterLink}}",
-            "operations": [
+            "mappings": [
               {
-                "name": "CHECK_IF_EMPTY"
+                "value": "{{store.approvelyVenmo.hasVenmoObject}}",
+                "operations": [
+                  {
+                    "name": "VALUE_MAPPER",
+                    "params": {
+                      "mappings": [
+                        {
+                          "from": false,
+                          "to": "fail"
+                        }
+                      ],
+                      "defaultValue": ""
+                    }
+                  }
+                ]
               },
               {
-                "name": "VALUE_MAPPER",
-                "params": {
-                  "mappings": [
-                    {
-                      "from": false,
-                      "to": "success"
+                "value": "{{store.approvelyVenmo.resolvedResponseTokenAfterLink}}",
+                "operations": [
+                  {
+                    "name": "CHECK_IF_EMPTY"
+                  },
+                  {
+                    "name": "VALUE_MAPPER",
+                    "params": {
+                      "mappings": [
+                        {
+                          "from": false,
+                          "to": "success"
+                        }
+                      ],
+                      "defaultValue": "fail"
                     }
-                  ],
-                  "defaultValue": "fail"
-                }
+                  }
+                ]
+              }
+            ],
+            "operations": [
+              {
+                "name": "GET_FIRST_NON_EMPTY_STRING"
               }
             ]
           },
           {
             "key": "status",
-            "value": "{{store.approvelyVenmo.resolvedResponseTokenAfterLink}}",
-            "operations": [
+            "mappings": [
               {
-                "name": "CHECK_IF_EMPTY"
+                "value": "{{store.approvelyVenmo.hasVenmoObject}}",
+                "operations": [
+                  {
+                    "name": "VALUE_MAPPER",
+                    "params": {
+                      "mappings": [
+                        {
+                          "from": false,
+                          "to": "payment_failed"
+                        }
+                      ],
+                      "defaultValue": ""
+                    }
+                  }
+                ]
               },
               {
-                "name": "VALUE_MAPPER",
-                "params": {
-                  "mappings": [
-                    {
-                      "from": false,
-                      "to": "payout_in_process"
+                "value": "{{store.approvelyVenmo.resolvedResponseTokenAfterLink}}",
+                "operations": [
+                  {
+                    "name": "CHECK_IF_EMPTY"
+                  },
+                  {
+                    "name": "VALUE_MAPPER",
+                    "params": {
+                      "mappings": [
+                        {
+                          "from": false,
+                          "to": "payout_in_process"
+                        }
+                      ],
+                      "defaultValue": "payment_failed"
                     }
-                  ],
-                  "defaultValue": "payment_failed"
-                }
+                  }
+                ]
+              }
+            ],
+            "operations": [
+              {
+                "name": "GET_FIRST_NON_EMPTY_STRING"
               }
             ]
           },
           {
             "key": "message",
             "mappings": [
+              {
+                "value": "{{store.approvelyVenmo.hasVenmoObject}}",
+                "operations": [
+                  {
+                    "name": "VALUE_MAPPER",
+                    "params": {
+                      "mappings": [
+                        {
+                          "from": false,
+                          "to": "Venmo account was not linked on the withdrawer profile"
+                        }
+                      ],
+                      "defaultValue": ""
+                    }
+                  }
+                ]
+              },
               {
                 "value": "{{pspResponse3.detailMessage}}"
               },
@@ -1619,7 +1713,7 @@
                 "name": "GET_FIRST_NON_EMPTY_STRING"
               }
             ]
-          }
+            }
         ],
         "operations": [
           {

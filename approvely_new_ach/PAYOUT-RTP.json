@@ -853,7 +853,7 @@
                 "required": true
               },
               {
-                "value": "/?stage=kyc_ach_redirect_payout",
+                "value": "/?stage=kyc_rtp_redirect_payout",
                 "required": true
               }
             ],
@@ -1156,7 +1156,7 @@
                             "value": "{{payout.payoutId}}"
                           },
                           {
-                            "value": "/?stage=after_kyc_bank_link_redirect';var w=window.open('"
+                            "value": "/?stage=after_kyc_rtp_link_redirect';var w=window.open('"
                           },
                           {
                             "value": "{{pspResponse1.verificationLink}}"
@@ -1506,7 +1506,7 @@
                 "required": true
               },
               {
-                "value": "/?stage=bank_link_redirect",
+                "value": "/?stage=rtp_bank_link_redirect",
                 "required": true
               }
             ],

@@ -314,7 +314,7 @@
                             "name": "STRING_REPLACE",
                             "params": {
                               "target": "^",
-                              "replacement": "<label>Select Bank Account <span class=\"required\">*</span></label><div class=\"date-dropdowns\" style=\"display:block;\"><select><option value=\"\" disabled selected>Select a bank account</option><option>",
+                              "replacement": "<label>Select Bank Account <span class=\"required\">*</span></label><div style=\"font-size:14px;color:#6B6B76;margin:6px 0 16px;\">Tap an account to select it, or add a new bank.</div><div class=\"card-select\" id=\"bankAccountCards\" style=\"--card-accent:#5B2DBF\" data-caption=\"Bank Account\" data-mask=\"&bull;&bull;&bull;&bull; \" data-colors=\"#111114,#1D4ED8,#047857,#B45309,#7C3AED,#DB2777\" data-helper-selected=\"Selected account ending in {value}\" data-helper-empty=\"No account selected yet\" data-add-value=\"ADD_NEW_BANK\"><div class=\"card-select-list\"></div><select class=\"card-select-native\"><option value=\"\" disabled selected>Select a bank account</option><option>",
                               "occurrence": "REGEX_FIRST"
                             }
                           },
@@ -322,7 +322,7 @@
                             "name": "STRING_REPLACE",
                             "params": {
                               "target": "$",
-                              "replacement": "</option><option value=\"ADD_NEW_BANK\">+ Add New Bank</option></select></div><div class=\"field-error\" id=\"error-bankAccount\"></div>",
+                              "replacement": "</option><option value=\"ADD_NEW_BANK\">+ Add New Bank</option></select><div class=\"card-select-helper\"></div></div><div class=\"field-error\" id=\"error-bankAccount\"></div>",
                               "occurrence": "REGEX_FIRST"
                             }
                           }
@@ -339,7 +339,7 @@
                       },
                       {
                         "key": "required",
-                        "value": "false",
+                        "value": "true",
                         "operations": [
                           {
                             "name": "STRING_TO_BOOLEAN"
@@ -370,6 +370,15 @@
                   {
                     "key": "submitButtonText",
                     "value": "Continue"
+                  },
+                  {
+                    "key": "disabledUntilValid",
+                    "value": "true",
+                    "operations": [
+                      {
+                        "name": "STRING_TO_BOOLEAN"
+                      }
+                    ]
                   }
                 ],
                 "operations": [
@@ -1772,7 +1781,7 @@
                 "value": "{{payout.extraParam.ach_type}}"
               },
               {
-                "value": "standard"
+                "value": "same_day"
               }
             ],
             "operations": [
@@ -2058,7 +2067,34 @@
             ]
           },
           {
-            "key": "bankAccountDiff",
+            "key": "newBankToken",
+            "hidden": true,
+            "storeIn": "approvelyAch",
+            "mappings": [
+              {
+                "key": "list",
+                "value": "{{pspResponse0.withdrawer.bankAccounts}}"
+              },
+              {
+                "key": "matchValue",
+                "value": "{{bankTransaction.tempObject.accountLast4}}"
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              },
+              {
+                "name": "FIND_OBJECT_IN_LIST_BY_FIELD_MATCH",
+                "params": {
+                  "fieldPath": "last4",
+                  "extractField": "token"
+                }
+              }
+            ]
+          },
+          {
+            "key": "newBankToken",
             "hidden": true,
             "storeIn": "approvelyAch",
             "skipIf": "{{store.approvelyAch.isBankAccountTokenPresent}}",
@@ -2068,8 +2104,8 @@
                 "value": "{{pspResponse0.withdrawer.bankAccounts}}"
               },
               {
-                "key": "referenceMap",
-                "value": "{{store.approvelyAch.midAchTokens}}"
+                "key": "matchValue",
+                "value": "{{bankTransaction.tempObject.accountLast4FromBank}}"
               }
             ],
             "operations": [
@@ -2077,44 +2113,17 @@
                 "name": "KEY_VALUE_LIST_TO_OBJECT"
               },
               {
-                "name": "DIFF_LIST_AGAINST_MAP",
+                "name": "FIND_OBJECT_IN_LIST_BY_FIELD_MATCH",
                 "params": {
-                  "keyField": "last4",
-                  "valueField": "token"
+                  "fieldPath": "last4",
+                  "extractField": "token"
                 }
-              },
-              {
-                "name": "GET_ELEMENT_AT_INDEX",
-                "params": {
-                  "index": 0
-                }
-              },
-              {
-                "name": "OBJECT_TO_JSON"
               }
             ]
           },
           {
-            "key": "newBankToken",
-            "hidden": true,
-            "storeIn": "approvelyAch",
-            "value": "{{store.approvelyAch.bankAccountDiff.value}}"
-          },
-          {
             "key": "account",
-            "mappings": [
-              {
-                "value": "{{store.approvelyAch.newBankToken}}"
-              },
-              {
-                "value": "{{bankTransaction.tempObject.accountLast4}}"
-              }
-            ],
-            "operations": [
-              {
-                "name": "GET_FIRST_NON_EMPTY_STRING"
-              }
-            ],
+            "value": "{{store.approvelyAch.newBankToken}}",
             "required": true
           },
           {
@@ -2139,11 +2148,23 @@
               },
               {
                 "key": "key",
-                "value": "{{store.approvelyAch.bankAccountDiff.key}}"
+                "mappings": [
+                  {
+                    "value": "{{bankTransaction.tempObject.accountLast4FromBank}}"
+                  },
+                  {
+                    "value": "{{bankTransaction.tempObject.accountLast4}}"
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "GET_FIRST_NON_EMPTY_STRING"
+                  }
+                ]
               },
               {
                 "key": "value",
-                "value": "{{store.approvelyAch.bankAccountDiff.value}}"
+                "value": "{{store.approvelyAch.newBankToken}}"
               }
             ],
             "operations": [

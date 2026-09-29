@@ -404,77 +404,8 @@
           },
           {
             "key": "message",
-            "mappings": [
-              {
-                "value": "{{pspResponse0.detailMessage}}"
-              },
-              {
-                "value": "{{pspResponse0.withdrawal.detailMessage}}"
-              },
-              {
-                "value": "{{pspResponse0.withdrawal.returnStatus}}"
-              },
-              {
-                "value": "{{pspResponse0.withdrawal.status}}"
-              },
-              {
-                "_comment": "pspResponse0 itself is always a non-null map, so STRINGIFY_JSON never sees the null it throws on.",
-                "value": "{{pspResponse0}}",
-                "operations": [
-                  {
-                    "name": "STRINGIFY_JSON"
-                  },
-                  {
-                    "name": "STRING_PATTERN_MATCH",
-                    "params": {
-                      "regex": "^.*\"message\":\"[^\"]+\".*$",
-                      "defaultValue": ""
-                    }
-                  },
-                  {
-                    "name": "STRING_REPLACE",
-                    "params": {
-                      "target": "^.*\"message\":\"([^\"]+)\".*$",
-                      "replacement": "$1",
-                      "occurrence": "REGEX_FIRST"
-                    }
-                  }
-                ]
-              },
-              {
-                "_comment": "Same, for the details field when Coinflow sends it as a plain string.",
-                "value": "{{pspResponse0}}",
-                "operations": [
-                  {
-                    "name": "STRINGIFY_JSON"
-                  },
-                  {
-                    "name": "STRING_PATTERN_MATCH",
-                    "params": {
-                      "regex": "^.*\"details\":\"[^\"]+\".*$",
-                      "defaultValue": ""
-                    }
-                  },
-                  {
-                    "name": "STRING_REPLACE",
-                    "params": {
-                      "target": "^.*\"details\":\"([^\"]+)\".*$",
-                      "replacement": "$1",
-                      "occurrence": "REGEX_FIRST"
-                    }
-                  }
-                ]
-              },
-              {
-                "value": ""
-              }
-            ],
-            "operations": [
-              {
-                "name": "GET_FIRST_NON_EMPTY_STRING"
-              }
-            ],
-            "_comment": "Every entry here must resolve to a scalar: GET_FIRST_NON_EMPTY_STRING takes List<StringValueParam> and StringValueParam.value is a String, so an object-valued entry throws and aborts the WHOLE response transform -- taking resumePayoutAfterKyc with it. pspResponse0.details is an object on Coinflow errors, so it is read via STRINGIFY_JSON on the whole body instead, the same idiom PAYOUT-VENMO uses."
+            "value": "processing transaction after kyc"
+
           },
           {
             "key": "pspTransactionId",

@@ -1968,7 +1968,7 @@
                 "required": true
               },
               {
-                "value": "/?stage=bank_link_redirect",
+                "value": "/?stage=rtp_bank_link_redirect",
                 "required": true
               }
             ],

@@ -453,7 +453,7 @@
                 "required": true
               },
               {
-                "value": "/?stage=bank_link_redirect_from_kyc",
+                "value": "/?stage=rtp_bank_link_redirect_from_kyc",
                 "required": true
               }
             ],

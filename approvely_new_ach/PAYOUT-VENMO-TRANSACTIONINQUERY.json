@@ -306,10 +306,26 @@
             ]
           },
           {
-            "_comment": "Skipped while the payout is held for KYC. Such a payout was never submitted, so there is no withdrawal to read and this mapping would otherwise resolve to payment_failed and kill a payout whose customer simply has not opened the KYC link yet. Omitting the key leaves lastAction null in executeWebhook, which records lastStatus and returns without touching the payout status. The held-and-approved case never gets here -- resumePayoutAfterKyc returns first.",
+            "_comment": "While held for KYC the payout was never submitted, so there is no withdrawal and the entries below resolve to a failure. Report payout_in_process instead: updateCustomerVerificationRes maps any status that is not paid/payout_in_process to LastAction.PAYMENT_FAILED, which is the only branch that stamps errorMsg onto the payout.",
             "key": "status",
-            "skipIf": "{{store.approvelyVenmoInquiry.isPayoutHoldForKyc}}",
             "mappings": [
+              {
+                "value": "{{store.approvelyVenmoInquiry.isPayoutHoldForKyc}}",
+                "operations": [
+                  {
+                    "name": "VALUE_MAPPER",
+                    "params": {
+                      "mappings": [
+                        {
+                          "from": true,
+                          "to": "payout_in_process"
+                        }
+                      ],
+                      "defaultValue": ""
+                    }
+                  }
+                ]
+              },
               {
                 "value": "{{pspResponse0.withdrawal.status}}",
                 "operations": [
@@ -474,7 +490,8 @@
                 "name": "GET_FIRST_NON_EMPTY_STRING"
               }
             ],
-            "_comment": "Every entry here must resolve to a scalar: GET_FIRST_NON_EMPTY_STRING takes List<StringValueParam> and StringValueParam.value is a String, so an object-valued entry throws and aborts the WHOLE response transform -- taking resumePayoutAfterKyc with it. pspResponse0.details is an object on Coinflow errors, so it is read via STRINGIFY_JSON on the whole body instead, the same idiom PAYOUT-VENMO uses."
+            "_comment": "Skipped while held: updatePayoutStatus ends with payout.setErrorMsg(AE.getMessage()) unconditionally, so any text here lands on a payout that is about to go for manual review.",
+            "skipIf": "{{store.approvelyVenmoInquiry.isPayoutHoldForKyc}}"
           },
           {
             "key": "pspTransactionId",
