@@ -119,6 +119,1711 @@
         "mappings": [
           {
             "key": "apiOperation",
+            "value": "CHECK_BNPL_OPTIONS",
+            "required": true
+          },
+          {
+            "key": "order",
+            "mappings": [
+              {
+                "key": "amount",
+                "value": "{{purchase.fx_Amount}}",
+                "required": true,
+                "operations": [
+                  {
+                    "name": "STRING_TO_DOUBLE"
+                  }
+                ]
+              },
+              {
+                "key": "currency",
+                "value": "{{purchase.fx_Currency}}",
+                "required": true
+              },
+              {
+                "key": "category",
+                "value": "pay",
+                "required": true
+              },
+              {
+                "key": "_uaMobile",
+                "value": "{{s2s.user_agent}}",
+                "operations": [
+                  {
+                    "name": "STRING_PATTERN_MATCH",
+                    "params": {
+                      "regex": ".*(Android|iPhone|iPad|iPod|Mobile|Mobi).*",
+                      "defaultValue": "__NOMOBILE__"
+                    }
+                  }
+                ],
+                "storeIn": "dev",
+                "hidden": true
+              },
+              {
+                "key": "_isDesktop",
+                "value": "{{store.dev._uaMobile}}",
+                "operations": [
+                  {
+                    "name": "VALUE_MAPPER",
+                    "params": {
+                      "defaultValue": "false",
+                      "mappings": [
+                        {
+                          "from": "__NOMOBILE__",
+                          "to": "true"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "storeIn": "dev",
+                "hidden": true
+              },
+              {
+                "key": "_isMobile",
+                "value": "{{store.dev._isDesktop}}",
+                "operations": [
+                  {
+                    "name": "VALUE_MAPPER",
+                    "params": {
+                      "mappings": [
+                        {
+                          "from": "true",
+                          "to": "false"
+                        },
+                        {
+                          "from": "false",
+                          "to": "true"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "storeIn": "dev",
+                "hidden": true
+              },
+              {
+                "key": "channel",
+                "value": "{{store.dev._isMobile}}",
+                "operations": [
+                  {
+                    "name": "VALUE_MAPPER",
+                    "params": {
+                      "defaultValue": "WEB",
+                      "mappings": [
+                        {
+                          "from": "true",
+                          "to": "MOBILE"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "required": true
+              },
+              {
+                "key": "reference",
+                "value": "{{purchase.purchaseId}}",
+                "required": true
+              },
+              {
+                "key": "name",
+                "mappings": [
+                  {
+                    "value": "{{purchase.merchantDescriptor}}"
+                  },
+                  {
+                    "value": "{{purchase.brandName}}"
+                  },
+                  {
+                    "value": "{{purchase.purchaseId}}"
+                  },
+                  {
+                    "value": ""
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "GET_FIRST_NON_EMPTY_STRING"
+                  },
+                  {
+                    "name": "STRING_REPLACE",
+                    "params": {
+                      "target": "\\s+",
+                      "replacement": " ",
+                      "occurrence": "REGEX_ALL"
+                    }
+                  },
+                  {
+                    "name": "STRING_TRIM"
+                  },
+                  {
+                    "name": "SUB_STRING",
+                    "params": {
+                      "fromIndex": 0,
+                      "toIndex": 50
+                    }
+                  },
+                  {
+                    "name": "STRING_TRIM"
+                  }
+                ],
+                "required": true
+              },
+              {
+                "key": "items",
+                "_comment": "One line = full order amount so items total always equals order.amount (fx_Amount); per-product lines would break that whenever FX is applied. Merchant can override code/sku/risk via extraParam.",
+                "mappings": [
+                  {
+                    "mappings": [
+                      {
+                        "key": "name",
+                        "mappings": [
+                          {
+                            "value": "{{purchase.purchase.products.0.name}}"
+                          },
+                          {
+                            "value": "{{bankTransaction.product_info}}"
+                          },
+                          {
+                            "value": "{{purchase.merchantDescriptor}}"
+                          },
+                          {
+                            "value": "{{purchase.brandName}}"
+                          },
+                          {
+                            "value": "{{purchase.purchaseId}}"
+                          },
+                          {
+                            "value": ""
+                          }
+                        ],
+                        "operations": [
+                          {
+                            "name": "GET_FIRST_NON_EMPTY_STRING"
+                          },
+                          {
+                            "name": "STRING_REPLACE",
+                            "params": {
+                              "target": "\\s+",
+                              "replacement": " ",
+                              "occurrence": "REGEX_ALL"
+                            }
+                          },
+                          {
+                            "name": "STRING_TRIM"
+                          },
+                          {
+                            "name": "SUB_STRING",
+                            "params": {
+                              "fromIndex": 0,
+                              "toIndex": 200
+                            }
+                          },
+                          {
+                            "name": "STRING_TRIM"
+                          }
+                        ],
+                        "required": true
+                      },
+                      {
+                        "key": "quantity",
+                        "value": "1",
+                        "required": true,
+                        "operations": [
+                          {
+                            "name": "STRING_TO_INTEGER"
+                          }
+                        ]
+                      },
+                      {
+                        "key": "unitPrice",
+                        "value": "{{purchase.fx_Amount}}",
+                        "required": true,
+                        "operations": [
+                          {
+                            "name": "STRING_TO_DOUBLE"
+                          }
+                        ]
+                      },
+                      {
+                        "key": "code",
+                        "mappings": [
+                          {
+                            "value": "{{purchase.extraParam.tabbyItemCode}}"
+                          },
+                          {
+                            "value": "default"
+                          },
+                          {
+                            "value": ""
+                          }
+                        ],
+                        "operations": [
+                          {
+                            "name": "GET_FIRST_NON_EMPTY_STRING"
+                          }
+                        ],
+                        "required": true
+                      },
+                      {
+                        "key": "nvp",
+                        "mappings": [
+                          {
+                            "key": "productSku",
+                            "mappings": [
+                              {
+                                "value": "{{purchase.extraParam.tabbyProductSku}}"
+                              },
+                              {
+                                "value": "{{purchase.purchaseId}}"
+                              },
+                              {
+                                "value": ""
+                              }
+                            ],
+                            "operations": [
+                              {
+                                "name": "GET_FIRST_NON_EMPTY_STRING"
+                              }
+                            ],
+                            "required": true
+                          },
+                          {
+                            "key": "risk",
+                            "mappings": [
+                              {
+                                "value": "{{purchase.extraParam.tabbyProductRisk}}"
+                              },
+                              {
+                                "value": "low"
+                              },
+                              {
+                                "value": ""
+                              }
+                            ],
+                            "operations": [
+                              {
+                                "name": "GET_FIRST_NON_EMPTY_STRING"
+                              }
+                            ],
+                            "required": true
+                          }
+                        ],
+                        "operations": [
+                          {
+                            "name": "KEY_VALUE_LIST_TO_OBJECT"
+                          }
+                        ],
+                        "required": true
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "KEY_VALUE_LIST_TO_OBJECT"
+                      }
+                    ]
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "LIST_OBJECT_VALUE_TO_LIST_VALUE"
+                  }
+                ],
+                "required": true
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              }
+            ],
+            "required": true
+          },
+          {
+            "key": "customer",
+            "mappings": [
+              {
+                "key": "loyaltyLevel",
+                "mappings": [
+                  {
+                    "value": "{{purchase.extraParam.loyaltyLevel}}"
+                  },
+                  {
+                    "value": "0"
+                  },
+                  {
+                    "value": ""
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "GET_FIRST_NON_EMPTY_STRING"
+                  },
+                  {
+                    "name": "STRING_TO_INTEGER"
+                  }
+                ],
+                "required": true
+              },
+              {
+                "key": "registeredSince",
+                "required": true,
+                "mappings": [
+                  {
+                    "value": "{{purchase.extraParam.registeredSince}}"
+                  },
+                  {
+                    "value": "",
+                    "operations": [
+                      {
+                        "name": "GENERATE_DATETIME",
+                        "params": {
+                          "format": "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "GET_FIRST_NON_EMPTY_STRING"
+                  }
+                ]
+              },
+              {
+                "_comment": "Array of {purchaseTime, amount, status}; merchant-supplied only. Dropped when absent.",
+                "key": "orderHistory",
+                "value": "{{purchase.extraParam.orderHistory}}"
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              }
+            ],
+            "required": true
+          },
+          {
+            "key": "billing",
+            "mappings": [
+              {
+                "key": "address",
+                "mappings": [
+                  {
+                    "key": "miss_street",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.street_address}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "CHECK_IF_EMPTY"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "has_street",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "value": "{{store.NOON_REQ.miss_street}}",
+                    "operations": [
+                      {
+                        "name": "VALUE_MAPPER",
+                        "params": {
+                          "mappings": [
+                            {
+                              "from": true,
+                              "to": false
+                            }
+                          ],
+                          "defaultValue": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "key": "street",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.street_address}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "STRING_REPLACE",
+                        "params": {
+                          "target": "\\s+",
+                          "replacement": " ",
+                          "occurrence": "REGEX_ALL"
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      },
+                      {
+                        "name": "SUB_STRING",
+                        "params": {
+                          "fromIndex": 0,
+                          "toIndex": 60
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      }
+                    ],
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.miss_street}}"
+                  },
+                  {
+                    "key": "street",
+                    "value": "",
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.has_street}}"
+                  },
+                  {
+                    "key": "miss_city",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.city}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "CHECK_IF_EMPTY"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "has_city",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "value": "{{store.NOON_REQ.miss_city}}",
+                    "operations": [
+                      {
+                        "name": "VALUE_MAPPER",
+                        "params": {
+                          "mappings": [
+                            {
+                              "from": true,
+                              "to": false
+                            }
+                          ],
+                          "defaultValue": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "key": "city",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.city}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "STRING_REPLACE",
+                        "params": {
+                          "target": "\\s+",
+                          "replacement": " ",
+                          "occurrence": "REGEX_ALL"
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      },
+                      {
+                        "name": "SUB_STRING",
+                        "params": {
+                          "fromIndex": 0,
+                          "toIndex": 32
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      }
+                    ],
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.miss_city}}"
+                  },
+                  {
+                    "key": "city",
+                    "value": "",
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.has_city}}"
+                  },
+                  {
+                    "key": "stateProvince",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.stateCode}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "country",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.country}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      }
+                    ],
+                    "required": true
+                  },
+                  {
+                    "key": "postalCode",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.zip_code}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      }
+                    ],
+                    "required": true
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "KEY_VALUE_LIST_TO_OBJECT"
+                  }
+                ],
+                "required": true
+              },
+              {
+                "key": "contact",
+                "mappings": [
+                  {
+                    "key": "miss_firstName",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.full_name}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "CHECK_IF_EMPTY"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "has_firstName",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "value": "{{store.NOON_REQ.miss_firstName}}",
+                    "operations": [
+                      {
+                        "name": "VALUE_MAPPER",
+                        "params": {
+                          "mappings": [
+                            {
+                              "from": true,
+                              "to": false
+                            }
+                          ],
+                          "defaultValue": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "key": "firstName",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.full_name}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "SPLIT_STRING",
+                        "params": {
+                          "delimiter": "\\s+"
+                        }
+                      },
+                      {
+                        "name": "GET_ELEMENT_AT_INDEX",
+                        "params": {
+                          "index": 0
+                        }
+                      },
+                      {
+                        "name": "STRING_REPLACE",
+                        "params": {
+                          "target": "\\s+",
+                          "replacement": " ",
+                          "occurrence": "REGEX_ALL"
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      },
+                      {
+                        "name": "SUB_STRING",
+                        "params": {
+                          "fromIndex": 0,
+                          "toIndex": 25
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      }
+                    ],
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.miss_firstName}}"
+                  },
+                  {
+                    "key": "firstName",
+                    "value": "",
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.has_firstName}}"
+                  },
+                  {
+                    "key": "miss_lastName",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.full_name}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "CHECK_IF_EMPTY"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "has_lastName",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "value": "{{store.NOON_REQ.miss_lastName}}",
+                    "operations": [
+                      {
+                        "name": "VALUE_MAPPER",
+                        "params": {
+                          "mappings": [
+                            {
+                              "from": true,
+                              "to": false
+                            }
+                          ],
+                          "defaultValue": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "key": "lastName",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.full_name}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "SPLIT_STRING",
+                        "params": {
+                          "delimiter": "\\s+"
+                        }
+                      },
+                      {
+                        "name": "GET_ELEMENT_AT_INDEX",
+                        "params": {
+                          "index": 0,
+                          "fromLast": true
+                        }
+                      },
+                      {
+                        "name": "STRING_REPLACE",
+                        "params": {
+                          "target": "\\s+",
+                          "replacement": " ",
+                          "occurrence": "REGEX_ALL"
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      },
+                      {
+                        "name": "SUB_STRING",
+                        "params": {
+                          "fromIndex": 0,
+                          "toIndex": 25
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      }
+                    ],
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.miss_lastName}}"
+                  },
+                  {
+                    "key": "lastName",
+                    "value": "",
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.has_lastName}}"
+                  },
+                  {
+                    "key": "email",
+                    "value": "{{purchase.client.email}}",
+                    "required": true
+                  },
+                  {
+                    "key": "phone",
+                    "value": "{{purchase.client.phone}}",
+                    "required": true
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "KEY_VALUE_LIST_TO_OBJECT"
+                  }
+                ],
+                "required": true
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              }
+            ],
+            "required": true
+          },
+          {
+            "key": "shipping",
+            "mappings": [
+              {
+                "key": "address",
+                "mappings": [
+                  {
+                    "key": "miss_shipping_street",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.shipping_street_address}}"
+                      },
+                      {
+                        "value": "{{purchase.client.street_address}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "CHECK_IF_EMPTY"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "has_shipping_street",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "value": "{{store.NOON_REQ.miss_shipping_street}}",
+                    "operations": [
+                      {
+                        "name": "VALUE_MAPPER",
+                        "params": {
+                          "mappings": [
+                            {
+                              "from": true,
+                              "to": false
+                            }
+                          ],
+                          "defaultValue": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "key": "street",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.shipping_street_address}}"
+                      },
+                      {
+                        "value": "{{purchase.client.street_address}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "STRING_REPLACE",
+                        "params": {
+                          "target": "\\s+",
+                          "replacement": " ",
+                          "occurrence": "REGEX_ALL"
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      },
+                      {
+                        "name": "SUB_STRING",
+                        "params": {
+                          "fromIndex": 0,
+                          "toIndex": 60
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      }
+                    ],
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.miss_shipping_street}}"
+                  },
+                  {
+                    "key": "street",
+                    "value": "",
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.has_shipping_street}}"
+                  },
+                  {
+                    "key": "miss_shipping_city",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.shipping_city}}"
+                      },
+                      {
+                        "value": "{{purchase.client.city}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "CHECK_IF_EMPTY"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "has_shipping_city",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "value": "{{store.NOON_REQ.miss_shipping_city}}",
+                    "operations": [
+                      {
+                        "name": "VALUE_MAPPER",
+                        "params": {
+                          "mappings": [
+                            {
+                              "from": true,
+                              "to": false
+                            }
+                          ],
+                          "defaultValue": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "key": "city",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.shipping_city}}"
+                      },
+                      {
+                        "value": "{{purchase.client.city}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "STRING_REPLACE",
+                        "params": {
+                          "target": "\\s+",
+                          "replacement": " ",
+                          "occurrence": "REGEX_ALL"
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      },
+                      {
+                        "name": "SUB_STRING",
+                        "params": {
+                          "fromIndex": 0,
+                          "toIndex": 32
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      }
+                    ],
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.miss_shipping_city}}"
+                  },
+                  {
+                    "key": "city",
+                    "value": "",
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.has_shipping_city}}"
+                  },
+                  {
+                    "key": "stateProvince",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.stateCode}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "country",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.shipping_country}}"
+                      },
+                      {
+                        "value": "{{purchase.client.country}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      }
+                    ],
+                    "required": true
+                  },
+                  {
+                    "key": "postalCode",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.shipping_zip_code}}"
+                      },
+                      {
+                        "value": "{{purchase.client.zip_code}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      }
+                    ],
+                    "required": true
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "KEY_VALUE_LIST_TO_OBJECT"
+                  }
+                ],
+                "required": true
+              },
+              {
+                "key": "contact",
+                "mappings": [
+                  {
+                    "key": "miss_firstName",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.full_name}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "CHECK_IF_EMPTY"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "has_firstName",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "value": "{{store.NOON_REQ.miss_firstName}}",
+                    "operations": [
+                      {
+                        "name": "VALUE_MAPPER",
+                        "params": {
+                          "mappings": [
+                            {
+                              "from": true,
+                              "to": false
+                            }
+                          ],
+                          "defaultValue": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "key": "firstName",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.full_name}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "SPLIT_STRING",
+                        "params": {
+                          "delimiter": "\\s+"
+                        }
+                      },
+                      {
+                        "name": "GET_ELEMENT_AT_INDEX",
+                        "params": {
+                          "index": 0
+                        }
+                      },
+                      {
+                        "name": "STRING_REPLACE",
+                        "params": {
+                          "target": "\\s+",
+                          "replacement": " ",
+                          "occurrence": "REGEX_ALL"
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      },
+                      {
+                        "name": "SUB_STRING",
+                        "params": {
+                          "fromIndex": 0,
+                          "toIndex": 25
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      }
+                    ],
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.miss_firstName}}"
+                  },
+                  {
+                    "key": "firstName",
+                    "value": "",
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.has_firstName}}"
+                  },
+                  {
+                    "key": "miss_lastName",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.full_name}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "CHECK_IF_EMPTY"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "has_lastName",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "value": "{{store.NOON_REQ.miss_lastName}}",
+                    "operations": [
+                      {
+                        "name": "VALUE_MAPPER",
+                        "params": {
+                          "mappings": [
+                            {
+                              "from": true,
+                              "to": false
+                            }
+                          ],
+                          "defaultValue": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "key": "lastName",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.full_name}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "SPLIT_STRING",
+                        "params": {
+                          "delimiter": "\\s+"
+                        }
+                      },
+                      {
+                        "name": "GET_ELEMENT_AT_INDEX",
+                        "params": {
+                          "index": 0,
+                          "fromLast": true
+                        }
+                      },
+                      {
+                        "name": "STRING_REPLACE",
+                        "params": {
+                          "target": "\\s+",
+                          "replacement": " ",
+                          "occurrence": "REGEX_ALL"
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      },
+                      {
+                        "name": "SUB_STRING",
+                        "params": {
+                          "fromIndex": 0,
+                          "toIndex": 25
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      }
+                    ],
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.miss_lastName}}"
+                  },
+                  {
+                    "key": "lastName",
+                    "value": "",
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.has_lastName}}"
+                  },
+                  {
+                    "key": "email",
+                    "value": "{{purchase.client.email}}",
+                    "required": true
+                  },
+                  {
+                    "key": "phone",
+                    "value": "{{purchase.client.phone}}",
+                    "required": true
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "KEY_VALUE_LIST_TO_OBJECT"
+                  }
+                ],
+                "required": true
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              }
+            ],
+            "required": true
+          }
+        ],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      }
+    },
+    "responseMapping": {
+      "body": {
+        "mappings": [
+          {
+            "_comment": "Sandbox 2026-09-30: resultCode stays 0 even when Tabby is unusable; the Tabby option then carries 'error' (e.g. orderHistory missing) or data.products[].isAvailable=false + rejectionReason. true only when some product under the Tabby option has isAvailable=true.",
+            "key": "tabbyAvailable",
+            "hidden": true,
+            "storeIn": "NOON_TABBY",
+            "mappings": [
+              {
+                "mappings": [
+                  {
+                    "mappings": [
+                      {
+                        "key": "list",
+                        "value": "{{pspResponse0.result.paymentOptions}}"
+                      },
+                      {
+                        "key": "matchValue",
+                        "value": "Tabby"
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "KEY_VALUE_LIST_TO_OBJECT"
+                      },
+                      {
+                        "name": "FIND_OBJECT_IN_LIST_BY_FIELD_MATCH",
+                        "params": {
+                          "fieldPath": "type",
+                          "extractField": "data.products"
+                        }
+                      }
+                    ],
+                    "key": "list"
+                  },
+                  {
+                    "key": "matchValue",
+                    "value": "true"
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "KEY_VALUE_LIST_TO_OBJECT"
+                  },
+                  {
+                    "name": "FIND_OBJECT_IN_LIST_BY_FIELD_MATCH",
+                    "params": {
+                      "fieldPath": "isAvailable",
+                      "extractField": "isAvailable"
+                    }
+                  }
+                ]
+              },
+              {
+                "value": "false"
+              }
+            ],
+            "operations": [
+              {
+                "name": "GET_FIRST_NON_EMPTY_STRING"
+              },
+              {
+                "name": "STRING_TO_LOWERCASE"
+              }
+            ]
+          },
+          {
+            "_comment": "<resultCode>_<true|false>; only 0_true lets the chain move on to INITIATE.",
+            "key": "eligibility",
+            "hidden": true,
+            "storeIn": "NOON_TABBY",
+            "mappings": [
+              {
+                "mappings": [
+                  {
+                    "value": "{{pspResponse0.resultCode}}"
+                  },
+                  {
+                    "value": "-1"
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "GET_FIRST_NON_EMPTY_STRING"
+                  }
+                ]
+              },
+              {
+                "value": "_"
+              },
+              {
+                "value": "{{store.NOON_TABBY.tabbyAvailable}}"
+              }
+            ],
+            "operations": [
+              {
+                "name": "LIST_VALUE_JOIN"
+              }
+            ]
+          },
+          {
+            "key": "code",
+            "value": "{{store.NOON_TABBY.eligibility}}",
+            "required": true,
+            "operations": [
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": "0_true",
+                      "to": "success"
+                    }
+                  ],
+                  "defaultValue": "fail"
+                }
+              }
+            ]
+          },
+          {
+            "key": "status",
+            "value": "{{store.NOON_TABBY.eligibility}}",
+            "operations": [
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": "0_true",
+                      "to": "payment_in_process"
+                    }
+                  ],
+                  "defaultValue": "payment_failed"
+                }
+              }
+            ]
+          },
+          {
+            "key": "message",
+            "mappings": [
+              {
+                "mappings": [
+                  {
+                    "key": "list",
+                    "value": "{{pspResponse0.result.paymentOptions}}"
+                  },
+                  {
+                    "key": "matchValue",
+                    "value": "Tabby"
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "KEY_VALUE_LIST_TO_OBJECT"
+                  },
+                  {
+                    "name": "FIND_OBJECT_IN_LIST_BY_FIELD_MATCH",
+                    "params": {
+                      "fieldPath": "type",
+                      "extractField": "error"
+                    }
+                  }
+                ]
+              },
+              {
+                "mappings": [
+                  {
+                    "mappings": [
+                      {
+                        "key": "list",
+                        "value": "{{pspResponse0.result.paymentOptions}}"
+                      },
+                      {
+                        "key": "matchValue",
+                        "value": "Tabby"
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "KEY_VALUE_LIST_TO_OBJECT"
+                      },
+                      {
+                        "name": "FIND_OBJECT_IN_LIST_BY_FIELD_MATCH",
+                        "params": {
+                          "fieldPath": "type",
+                          "extractField": "data.products"
+                        }
+                      }
+                    ],
+                    "key": "list"
+                  },
+                  {
+                    "key": "matchValue",
+                    "value": "false"
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "KEY_VALUE_LIST_TO_OBJECT"
+                  },
+                  {
+                    "name": "FIND_OBJECT_IN_LIST_BY_FIELD_MATCH",
+                    "params": {
+                      "fieldPath": "isAvailable",
+                      "extractField": "rejectionReason"
+                    }
+                  }
+                ]
+              },
+              {
+                "value": "{{store.NOON_TABBY.eligibility}}",
+                "operations": [
+                  {
+                    "name": "VALUE_MAPPER",
+                    "params": {
+                      "mappings": [
+                        {
+                          "from": "0_false",
+                          "to": "Tabby instalments are not available for this order"
+                        }
+                      ],
+                      "defaultValue": ""
+                    }
+                  }
+                ]
+              },
+              {
+                "value": "{{pspResponse0.message}}"
+              },
+              {
+                "value": "Invalid or empty response from noon payments"
+              }
+            ],
+            "operations": [
+              {
+                "name": "GET_FIRST_NON_EMPTY_STRING"
+              }
+            ]
+          }
+        ],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "requestMapping": {
+      "method": "POST",
+      "url": {
+        "mappings": [
+          {
+            "value": "https://api-test.noonpayments.com/payment/v1/order",
+            "required": true
+          }
+        ],
+        "operations": [
+          {
+            "name": "LIST_VALUE_JOIN"
+          }
+        ]
+      },
+      "headers": {
+        "mappings": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "required": true
+          },
+          {
+            "key": "Authorization",
+            "mappings": [
+              {
+                "value": "Key "
+              },
+              {
+                "mappings": [
+                  {
+                    "value": "{{bankTransaction.usedAuthKey}}",
+                    "operations": [
+                      {
+                        "name": "SPLIT_STRING",
+                        "params": {
+                          "delimiter": "##"
+                        }
+                      },
+                      {
+                        "name": "GET_ELEMENT_AT_INDEX",
+                        "params": {
+                          "index": 0
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "value": "."
+                  },
+                  {
+                    "value": "{{bankTransaction.usedAuthKey}}",
+                    "operations": [
+                      {
+                        "name": "SPLIT_STRING",
+                        "params": {
+                          "delimiter": "##"
+                        }
+                      },
+                      {
+                        "name": "GET_ELEMENT_AT_INDEX",
+                        "params": {
+                          "index": 1
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "value": ":"
+                  },
+                  {
+                    "value": "{{bankTransaction.usedAuthKey}}",
+                    "operations": [
+                      {
+                        "name": "SPLIT_STRING",
+                        "params": {
+                          "delimiter": "##"
+                        }
+                      },
+                      {
+                        "name": "GET_ELEMENT_AT_INDEX",
+                        "params": {
+                          "index": 2
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "LIST_VALUE_JOIN"
+                  },
+                  {
+                    "name": "BASE64_TRANSFORM",
+                    "params": {
+                      "mode": "ENCODE"
+                    }
+                  }
+                ]
+              }
+            ],
+            "operations": [
+              {
+                "name": "LIST_VALUE_JOIN"
+              }
+            ],
+            "required": true
+          }
+        ],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      },
+      "body": {
+        "mappings": [
+          {
+            "key": "apiOperation",
             "value": "INITIATE",
             "required": true
           },
@@ -238,64 +1943,185 @@
                   },
                   {
                     "value": "{{purchase.purchaseId}}"
+                  },
+                  {
+                    "value": ""
                   }
                 ],
                 "operations": [
                   {
                     "name": "GET_FIRST_NON_EMPTY_STRING"
+                  },
+                  {
+                    "name": "STRING_REPLACE",
+                    "params": {
+                      "target": "\\s+",
+                      "replacement": " ",
+                      "occurrence": "REGEX_ALL"
+                    }
+                  },
+                  {
+                    "name": "STRING_TRIM"
+                  },
+                  {
+                    "name": "SUB_STRING",
+                    "params": {
+                      "fromIndex": 0,
+                      "toIndex": 50
+                    }
+                  },
+                  {
+                    "name": "STRING_TRIM"
                   }
-                ]
+                ],
+                "required": true
               },
               {
                 "key": "items",
+                "_comment": "One line = full order amount so items total always equals order.amount (fx_Amount); per-product lines would break that whenever FX is applied. Merchant can override code/sku/risk via extraParam.",
                 "mappings": [
                   {
-                    "key": "code",
-                    "value": "default"
-                  },
-                  {
-                    "key": "name",
                     "mappings": [
                       {
-                        "value": "{{purchase.merchantDescriptor}}"
+                        "key": "name",
+                        "mappings": [
+                          {
+                            "value": "{{purchase.purchase.products.0.name}}"
+                          },
+                          {
+                            "value": "{{bankTransaction.product_info}}"
+                          },
+                          {
+                            "value": "{{purchase.merchantDescriptor}}"
+                          },
+                          {
+                            "value": "{{purchase.brandName}}"
+                          },
+                          {
+                            "value": "{{purchase.purchaseId}}"
+                          },
+                          {
+                            "value": ""
+                          }
+                        ],
+                        "operations": [
+                          {
+                            "name": "GET_FIRST_NON_EMPTY_STRING"
+                          },
+                          {
+                            "name": "STRING_REPLACE",
+                            "params": {
+                              "target": "\\s+",
+                              "replacement": " ",
+                              "occurrence": "REGEX_ALL"
+                            }
+                          },
+                          {
+                            "name": "STRING_TRIM"
+                          },
+                          {
+                            "name": "SUB_STRING",
+                            "params": {
+                              "fromIndex": 0,
+                              "toIndex": 200
+                            }
+                          },
+                          {
+                            "name": "STRING_TRIM"
+                          }
+                        ],
+                        "required": true
                       },
                       {
-                        "value": "{{purchase.brandName}}"
+                        "key": "quantity",
+                        "value": "1",
+                        "required": true,
+                        "operations": [
+                          {
+                            "name": "STRING_TO_INTEGER"
+                          }
+                        ]
                       },
                       {
-                        "value": "{{purchase.purchaseId}}"
-                      }
-                    ],
-                    "operations": [
+                        "key": "unitPrice",
+                        "value": "{{purchase.fx_Amount}}",
+                        "required": true,
+                        "operations": [
+                          {
+                            "name": "STRING_TO_DOUBLE"
+                          }
+                        ]
+                      },
                       {
-                        "name": "GET_FIRST_NON_EMPTY_STRING"
-                      }
-                    ]
-                  },
-                  {
-                    "key": "quantity",
-                    "value": "1",
-                    "operations": [
+                        "key": "code",
+                        "mappings": [
+                          {
+                            "value": "{{purchase.extraParam.tabbyItemCode}}"
+                          },
+                          {
+                            "value": "default"
+                          },
+                          {
+                            "value": ""
+                          }
+                        ],
+                        "operations": [
+                          {
+                            "name": "GET_FIRST_NON_EMPTY_STRING"
+                          }
+                        ],
+                        "required": true
+                      },
                       {
-                        "name": "STRING_TO_INTEGER"
-                      }
-                    ]
-                  },
-                  {
-                    "key": "unitPrice",
-                    "value": "{{purchase.fx_Amount}}",
-                    "operations": [
-                      {
-                        "name": "STRING_TO_DOUBLE"
-                      }
-                    ]
-                  },
-                  {
-                    "key": "nvp",
-                    "mappings": [
-                      {
-                        "key": "productSku",
-                        "value": "{{purchase.purchaseId}}"
+                        "key": "nvp",
+                        "mappings": [
+                          {
+                            "key": "productSku",
+                            "mappings": [
+                              {
+                                "value": "{{purchase.extraParam.tabbyProductSku}}"
+                              },
+                              {
+                                "value": "{{purchase.purchaseId}}"
+                              },
+                              {
+                                "value": ""
+                              }
+                            ],
+                            "operations": [
+                              {
+                                "name": "GET_FIRST_NON_EMPTY_STRING"
+                              }
+                            ],
+                            "required": true
+                          },
+                          {
+                            "key": "risk",
+                            "mappings": [
+                              {
+                                "value": "{{purchase.extraParam.tabbyProductRisk}}"
+                              },
+                              {
+                                "value": "low"
+                              },
+                              {
+                                "value": ""
+                              }
+                            ],
+                            "operations": [
+                              {
+                                "name": "GET_FIRST_NON_EMPTY_STRING"
+                              }
+                            ],
+                            "required": true
+                          }
+                        ],
+                        "operations": [
+                          {
+                            "name": "KEY_VALUE_LIST_TO_OBJECT"
+                          }
+                        ],
+                        "required": true
                       }
                     ],
                     "operations": [
@@ -307,12 +2133,10 @@
                 ],
                 "operations": [
                   {
-                    "name": "KEY_VALUE_LIST_TO_OBJECT"
-                  },
-                  {
-                    "name": "OBJECT_TO_LIST"
+                    "name": "LIST_OBJECT_VALUE_TO_LIST_VALUE"
                   }
-                ]
+                ],
+                "required": true
               }
             ],
             "operations": [
@@ -326,140 +2150,1007 @@
             "key": "customer",
             "mappings": [
               {
-                "key": "registeredSince",
-                "value": "{{purchase.client.registered_since}}"
-              },
-              {
                 "key": "loyaltyLevel",
-                "value": "{{purchase.client.loyalty_level}}",
+                "mappings": [
+                  {
+                    "value": "{{purchase.extraParam.loyaltyLevel}}"
+                  },
+                  {
+                    "value": "0"
+                  },
+                  {
+                    "value": ""
+                  }
+                ],
                 "operations": [
+                  {
+                    "name": "GET_FIRST_NON_EMPTY_STRING"
+                  },
                   {
                     "name": "STRING_TO_INTEGER"
                   }
+                ],
+                "required": true
+              },
+              {
+                "key": "registeredSince",
+                "required": true,
+                "mappings": [
+                  {
+                    "value": "{{purchase.extraParam.registeredSince}}"
+                  },
+                  {
+                    "value": "",
+                    "operations": [
+                      {
+                        "name": "GENERATE_DATETIME",
+                        "params": {
+                          "format": "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "GET_FIRST_NON_EMPTY_STRING"
+                  }
                 ]
+              },
+              {
+                "_comment": "Array of {purchaseTime, amount, status}; merchant-supplied only. Dropped when absent.",
+                "key": "orderHistory",
+                "value": "{{purchase.extraParam.orderHistory}}"
               }
             ],
             "operations": [
               {
                 "name": "KEY_VALUE_LIST_TO_OBJECT"
               }
-            ]
+            ],
+            "required": true
           },
           {
             "key": "billing",
             "mappings": [
               {
-                "key": "contact",
-                "mappings": [
-                  {
-                    "key": "firstName",
-                    "value": "{{purchase.client.first_name}}"
-                  },
-                  {
-                    "key": "lastName",
-                    "value": "{{purchase.client.last_name}}"
-                  },
-                  {
-                    "key": "email",
-                    "value": "{{purchase.client.email}}"
-                  },
-                  {
-                    "key": "phone",
-                    "value": "{{purchase.client.phone}}"
-                  }
-                ],
-                "operations": [
-                  {
-                    "name": "KEY_VALUE_LIST_TO_OBJECT"
-                  }
-                ]
-              },
-              {
                 "key": "address",
                 "mappings": [
                   {
-                    "key": "line1",
-                    "value": "{{purchase.client.address_line1}}"
+                    "key": "miss_street",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.street_address}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "CHECK_IF_EMPTY"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "has_street",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "value": "{{store.NOON_REQ.miss_street}}",
+                    "operations": [
+                      {
+                        "name": "VALUE_MAPPER",
+                        "params": {
+                          "mappings": [
+                            {
+                              "from": true,
+                              "to": false
+                            }
+                          ],
+                          "defaultValue": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "key": "street",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.street_address}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "STRING_REPLACE",
+                        "params": {
+                          "target": "\\s+",
+                          "replacement": " ",
+                          "occurrence": "REGEX_ALL"
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      },
+                      {
+                        "name": "SUB_STRING",
+                        "params": {
+                          "fromIndex": 0,
+                          "toIndex": 60
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      }
+                    ],
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.miss_street}}"
+                  },
+                  {
+                    "key": "street",
+                    "value": "",
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.has_street}}"
+                  },
+                  {
+                    "key": "miss_city",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.city}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "CHECK_IF_EMPTY"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "has_city",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "value": "{{store.NOON_REQ.miss_city}}",
+                    "operations": [
+                      {
+                        "name": "VALUE_MAPPER",
+                        "params": {
+                          "mappings": [
+                            {
+                              "from": true,
+                              "to": false
+                            }
+                          ],
+                          "defaultValue": true
+                        }
+                      }
+                    ]
                   },
                   {
                     "key": "city",
-                    "value": "{{purchase.client.city}}"
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.city}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "STRING_REPLACE",
+                        "params": {
+                          "target": "\\s+",
+                          "replacement": " ",
+                          "occurrence": "REGEX_ALL"
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      },
+                      {
+                        "name": "SUB_STRING",
+                        "params": {
+                          "fromIndex": 0,
+                          "toIndex": 32
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      }
+                    ],
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.miss_city}}"
+                  },
+                  {
+                    "key": "city",
+                    "value": "",
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.has_city}}"
+                  },
+                  {
+                    "key": "stateProvince",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.stateCode}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      }
+                    ]
                   },
                   {
                     "key": "country",
-                    "value": "{{purchase.client.country}}"
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.country}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      }
+                    ],
+                    "required": true
+                  },
+                  {
+                    "key": "postalCode",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.zip_code}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      }
+                    ],
+                    "required": true
                   }
                 ],
                 "operations": [
                   {
                     "name": "KEY_VALUE_LIST_TO_OBJECT"
                   }
-                ]
+                ],
+                "required": true
+              },
+              {
+                "key": "contact",
+                "mappings": [
+                  {
+                    "key": "miss_firstName",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.full_name}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "CHECK_IF_EMPTY"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "has_firstName",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "value": "{{store.NOON_REQ.miss_firstName}}",
+                    "operations": [
+                      {
+                        "name": "VALUE_MAPPER",
+                        "params": {
+                          "mappings": [
+                            {
+                              "from": true,
+                              "to": false
+                            }
+                          ],
+                          "defaultValue": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "key": "firstName",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.full_name}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "SPLIT_STRING",
+                        "params": {
+                          "delimiter": "\\s+"
+                        }
+                      },
+                      {
+                        "name": "GET_ELEMENT_AT_INDEX",
+                        "params": {
+                          "index": 0
+                        }
+                      },
+                      {
+                        "name": "STRING_REPLACE",
+                        "params": {
+                          "target": "\\s+",
+                          "replacement": " ",
+                          "occurrence": "REGEX_ALL"
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      },
+                      {
+                        "name": "SUB_STRING",
+                        "params": {
+                          "fromIndex": 0,
+                          "toIndex": 25
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      }
+                    ],
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.miss_firstName}}"
+                  },
+                  {
+                    "key": "firstName",
+                    "value": "",
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.has_firstName}}"
+                  },
+                  {
+                    "key": "miss_lastName",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.full_name}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "CHECK_IF_EMPTY"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "has_lastName",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "value": "{{store.NOON_REQ.miss_lastName}}",
+                    "operations": [
+                      {
+                        "name": "VALUE_MAPPER",
+                        "params": {
+                          "mappings": [
+                            {
+                              "from": true,
+                              "to": false
+                            }
+                          ],
+                          "defaultValue": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "key": "lastName",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.full_name}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "SPLIT_STRING",
+                        "params": {
+                          "delimiter": "\\s+"
+                        }
+                      },
+                      {
+                        "name": "GET_ELEMENT_AT_INDEX",
+                        "params": {
+                          "index": 0,
+                          "fromLast": true
+                        }
+                      },
+                      {
+                        "name": "STRING_REPLACE",
+                        "params": {
+                          "target": "\\s+",
+                          "replacement": " ",
+                          "occurrence": "REGEX_ALL"
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      },
+                      {
+                        "name": "SUB_STRING",
+                        "params": {
+                          "fromIndex": 0,
+                          "toIndex": 25
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      }
+                    ],
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.miss_lastName}}"
+                  },
+                  {
+                    "key": "lastName",
+                    "value": "",
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.has_lastName}}"
+                  },
+                  {
+                    "key": "email",
+                    "value": "{{purchase.client.email}}",
+                    "required": true
+                  },
+                  {
+                    "key": "phone",
+                    "value": "{{purchase.client.phone}}",
+                    "required": true
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "KEY_VALUE_LIST_TO_OBJECT"
+                  }
+                ],
+                "required": true
               }
             ],
             "operations": [
               {
                 "name": "KEY_VALUE_LIST_TO_OBJECT"
               }
-            ]
+            ],
+            "required": true
           },
           {
             "key": "shipping",
             "mappings": [
               {
-                "key": "contact",
-                "mappings": [
-                  {
-                    "key": "firstName",
-                    "value": "{{purchase.client.first_name}}"
-                  },
-                  {
-                    "key": "lastName",
-                    "value": "{{purchase.client.last_name}}"
-                  },
-                  {
-                    "key": "email",
-                    "value": "{{purchase.client.email}}"
-                  },
-                  {
-                    "key": "phone",
-                    "value": "{{purchase.client.phone}}"
-                  }
-                ],
-                "operations": [
-                  {
-                    "name": "KEY_VALUE_LIST_TO_OBJECT"
-                  }
-                ]
-              },
-              {
                 "key": "address",
                 "mappings": [
                   {
-                    "key": "line1",
-                    "value": "{{purchase.client.shipping_address_line1}}"
+                    "key": "miss_shipping_street",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.shipping_street_address}}"
+                      },
+                      {
+                        "value": "{{purchase.client.street_address}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "CHECK_IF_EMPTY"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "has_shipping_street",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "value": "{{store.NOON_REQ.miss_shipping_street}}",
+                    "operations": [
+                      {
+                        "name": "VALUE_MAPPER",
+                        "params": {
+                          "mappings": [
+                            {
+                              "from": true,
+                              "to": false
+                            }
+                          ],
+                          "defaultValue": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "key": "street",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.shipping_street_address}}"
+                      },
+                      {
+                        "value": "{{purchase.client.street_address}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "STRING_REPLACE",
+                        "params": {
+                          "target": "\\s+",
+                          "replacement": " ",
+                          "occurrence": "REGEX_ALL"
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      },
+                      {
+                        "name": "SUB_STRING",
+                        "params": {
+                          "fromIndex": 0,
+                          "toIndex": 60
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      }
+                    ],
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.miss_shipping_street}}"
+                  },
+                  {
+                    "key": "street",
+                    "value": "",
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.has_shipping_street}}"
+                  },
+                  {
+                    "key": "miss_shipping_city",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.shipping_city}}"
+                      },
+                      {
+                        "value": "{{purchase.client.city}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "CHECK_IF_EMPTY"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "has_shipping_city",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "value": "{{store.NOON_REQ.miss_shipping_city}}",
+                    "operations": [
+                      {
+                        "name": "VALUE_MAPPER",
+                        "params": {
+                          "mappings": [
+                            {
+                              "from": true,
+                              "to": false
+                            }
+                          ],
+                          "defaultValue": true
+                        }
+                      }
+                    ]
                   },
                   {
                     "key": "city",
-                    "value": "{{purchase.client.shipping_city}}"
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.shipping_city}}"
+                      },
+                      {
+                        "value": "{{purchase.client.city}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "STRING_REPLACE",
+                        "params": {
+                          "target": "\\s+",
+                          "replacement": " ",
+                          "occurrence": "REGEX_ALL"
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      },
+                      {
+                        "name": "SUB_STRING",
+                        "params": {
+                          "fromIndex": 0,
+                          "toIndex": 32
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      }
+                    ],
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.miss_shipping_city}}"
+                  },
+                  {
+                    "key": "city",
+                    "value": "",
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.has_shipping_city}}"
+                  },
+                  {
+                    "key": "stateProvince",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.stateCode}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      }
+                    ]
                   },
                   {
                     "key": "country",
-                    "value": "{{purchase.client.shipping_country}}"
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.shipping_country}}"
+                      },
+                      {
+                        "value": "{{purchase.client.country}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      }
+                    ],
+                    "required": true
+                  },
+                  {
+                    "key": "postalCode",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.shipping_zip_code}}"
+                      },
+                      {
+                        "value": "{{purchase.client.zip_code}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      }
+                    ],
+                    "required": true
                   }
                 ],
                 "operations": [
                   {
                     "name": "KEY_VALUE_LIST_TO_OBJECT"
                   }
-                ]
+                ],
+                "required": true
+              },
+              {
+                "key": "contact",
+                "mappings": [
+                  {
+                    "key": "miss_firstName",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.full_name}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "CHECK_IF_EMPTY"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "has_firstName",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "value": "{{store.NOON_REQ.miss_firstName}}",
+                    "operations": [
+                      {
+                        "name": "VALUE_MAPPER",
+                        "params": {
+                          "mappings": [
+                            {
+                              "from": true,
+                              "to": false
+                            }
+                          ],
+                          "defaultValue": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "key": "firstName",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.full_name}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "SPLIT_STRING",
+                        "params": {
+                          "delimiter": "\\s+"
+                        }
+                      },
+                      {
+                        "name": "GET_ELEMENT_AT_INDEX",
+                        "params": {
+                          "index": 0
+                        }
+                      },
+                      {
+                        "name": "STRING_REPLACE",
+                        "params": {
+                          "target": "\\s+",
+                          "replacement": " ",
+                          "occurrence": "REGEX_ALL"
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      },
+                      {
+                        "name": "SUB_STRING",
+                        "params": {
+                          "fromIndex": 0,
+                          "toIndex": 25
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      }
+                    ],
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.miss_firstName}}"
+                  },
+                  {
+                    "key": "firstName",
+                    "value": "",
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.has_firstName}}"
+                  },
+                  {
+                    "key": "miss_lastName",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.full_name}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "CHECK_IF_EMPTY"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "has_lastName",
+                    "hidden": true,
+                    "storeIn": "NOON_REQ",
+                    "value": "{{store.NOON_REQ.miss_lastName}}",
+                    "operations": [
+                      {
+                        "name": "VALUE_MAPPER",
+                        "params": {
+                          "mappings": [
+                            {
+                              "from": true,
+                              "to": false
+                            }
+                          ],
+                          "defaultValue": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "key": "lastName",
+                    "mappings": [
+                      {
+                        "value": "{{purchase.client.full_name}}"
+                      },
+                      {
+                        "value": ""
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      },
+                      {
+                        "name": "SPLIT_STRING",
+                        "params": {
+                          "delimiter": "\\s+"
+                        }
+                      },
+                      {
+                        "name": "GET_ELEMENT_AT_INDEX",
+                        "params": {
+                          "index": 0,
+                          "fromLast": true
+                        }
+                      },
+                      {
+                        "name": "STRING_REPLACE",
+                        "params": {
+                          "target": "\\s+",
+                          "replacement": " ",
+                          "occurrence": "REGEX_ALL"
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      },
+                      {
+                        "name": "SUB_STRING",
+                        "params": {
+                          "fromIndex": 0,
+                          "toIndex": 25
+                        }
+                      },
+                      {
+                        "name": "STRING_TRIM"
+                      }
+                    ],
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.miss_lastName}}"
+                  },
+                  {
+                    "key": "lastName",
+                    "value": "",
+                    "required": true,
+                    "skipIf": "{{store.NOON_REQ.has_lastName}}"
+                  },
+                  {
+                    "key": "email",
+                    "value": "{{purchase.client.email}}",
+                    "required": true
+                  },
+                  {
+                    "key": "phone",
+                    "value": "{{purchase.client.phone}}",
+                    "required": true
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "KEY_VALUE_LIST_TO_OBJECT"
+                  }
+                ],
+                "required": true
               }
             ],
             "operations": [
               {
                 "name": "KEY_VALUE_LIST_TO_OBJECT"
               }
-            ]
+            ],
+            "required": true
           },
           {
             "key": "paymentData",
@@ -473,15 +3164,17 @@
                 "key": "data",
                 "mappings": [
                   {
-                    "key": "authenticatorData",
-                    "value": ""
+                    "key": "productType",
+                    "value": "INSTALLMENTS",
+                    "required": true
                   }
                 ],
                 "operations": [
                   {
                     "name": "KEY_VALUE_LIST_TO_OBJECT"
                   }
-                ]
+                ],
+                "required": true
               }
             ],
             "operations": [
@@ -542,7 +3235,8 @@
               {
                 "name": "KEY_VALUE_LIST_TO_OBJECT"
               }
-            ]
+            ],
+            "required": true
           }
         ],
         "operations": [
@@ -556,19 +3250,134 @@
       "body": {
         "mappings": [
           {
-            "key": "code",
-            "value": "{{pspResponse0.resultCode}}",
-            "required": true,
+            "_comment": "Sandbox-verified 2026-09-30: Tabby link is result.paymentData.data.redirectUrl (status PAYMENT_INFO_ADDED, nextActions PROCESS_AUTHENTICATION).",
+            "key": "redirectUrl",
+            "storeIn": "NOON_TABBY_INIT",
+            "mappings": [
+              {
+                "value": "{{pspResponse1.result.paymentData.data.redirectUrl}}"
+              },
+              {
+                "value": "{{pspResponse1.result.result.actionHint}}"
+              },
+              {
+                "value": ""
+              }
+            ],
             "operations": [
               {
-                "name": "INTEGER_TO_STRING"
+                "name": "GET_FIRST_NON_EMPTY_STRING"
+              }
+            ]
+          },
+          {
+            "key": "hasRedirect",
+            "hidden": true,
+            "storeIn": "NOON_TABBY_INIT",
+            "value": "{{store.NOON_TABBY_INIT.redirectUrl}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_EMPTY"
               },
               {
                 "name": "VALUE_MAPPER",
                 "params": {
                   "mappings": [
                     {
-                      "from": "0",
+                      "from": false,
+                      "to": "Y"
+                    }
+                  ],
+                  "defaultValue": "N"
+                }
+              }
+            ]
+          },
+          {
+            "_comment": "<resultCode>_<Y|N>: success only when Noon accepted the order AND gave us somewhere to send the customer.",
+            "key": "outcome",
+            "hidden": true,
+            "storeIn": "NOON_TABBY_INIT",
+            "mappings": [
+              {
+                "mappings": [
+                  {
+                    "value": "{{pspResponse1.resultCode}}"
+                  },
+                  {
+                    "value": "-1"
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "GET_FIRST_NON_EMPTY_STRING"
+                  }
+                ]
+              },
+              {
+                "value": "_"
+              },
+              {
+                "value": "{{store.NOON_TABBY_INIT.hasRedirect}}"
+              }
+            ],
+            "operations": [
+              {
+                "name": "LIST_VALUE_JOIN"
+              }
+            ]
+          },
+          {
+            "key": "isFail",
+            "hidden": true,
+            "storeIn": "NOON_TABBY_INIT",
+            "value": "{{store.NOON_TABBY_INIT.outcome}}",
+            "operations": [
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": "0_Y",
+                      "to": "false"
+                    }
+                  ],
+                  "defaultValue": "true"
+                }
+              }
+            ]
+          },
+          {
+            "key": "isOk",
+            "hidden": true,
+            "storeIn": "NOON_TABBY_INIT",
+            "value": "{{store.NOON_TABBY_INIT.outcome}}",
+            "operations": [
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": "0_Y",
+                      "to": "true"
+                    }
+                  ],
+                  "defaultValue": "false"
+                }
+              }
+            ]
+          },
+          {
+            "key": "code",
+            "value": "{{store.NOON_TABBY_INIT.outcome}}",
+            "required": true,
+            "operations": [
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": "0_Y",
                       "to": "success"
                     }
                   ],
@@ -579,23 +3388,38 @@
           },
           {
             "key": "status",
-            "value": "{{pspResponse0.result.order.status}}",
+            "skipIf": "{{store.NOON_TABBY_INIT.isFail}}",
+            "mappings": [
+              {
+                "value": "{{pspResponse1.result.order.status}}"
+              },
+              {
+                "value": "PENDING"
+              }
+            ],
             "operations": [
+              {
+                "name": "GET_FIRST_NON_EMPTY_STRING"
+              },
               {
                 "name": "VALUE_MAPPER",
                 "params": {
                   "mappings": [
                     {
-                      "from": "SUCCESS",
-                      "to": "paid"
+                      "from": "INITIATED",
+                      "to": "payment_in_process"
                     },
                     {
-                      "from": "FAILED",
-                      "to": "payment_failed"
+                      "from": "PAYMENT_INFO_ADDED",
+                      "to": "payment_in_process"
                     },
                     {
                       "from": "PENDING",
                       "to": "payment_in_process"
+                    },
+                    {
+                      "from": "CAPTURED",
+                      "to": "paid"
                     }
                   ],
                   "defaultValue": "payment_in_process"
@@ -604,12 +3428,26 @@
             ]
           },
           {
-            "key": "redirectUrl",
-            "value": "{{pspResponse0.result.result.actionHint}}"
+            "_comment": "Any failed INITIATE (Noon error, non-JSON body, or no redirect link) fails the payment.",
+            "key": "status",
+            "skipIf": "{{store.NOON_TABBY_INIT.isOk}}",
+            "value": "payment_failed"
+          },
+          {
+            "key": "pspTransIdGuard",
+            "hidden": true,
+            "storeIn": "NOON_TRANS_ID_GUARD",
+            "value": "{{pspResponse1.result.order.id}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_EMPTY"
+              }
+            ]
           },
           {
             "key": "pspTransactionId",
-            "value": "{{pspResponse0.result.order.id}}",
+            "value": "{{pspResponse1.result.order.id}}",
+            "skipIf": "{{store.NOON_TRANS_ID_GUARD.pspTransIdGuard}}",
             "operations": [
               {
                 "name": "INTEGER_TO_STRING"
@@ -618,11 +3456,43 @@
           },
           {
             "key": "orderReference",
-            "value": "{{pspResponse0.result.order.reference}}"
+            "value": "{{pspResponse1.result.order.reference}}"
           },
           {
             "key": "message",
-            "value": "{{pspResponse0.message}}"
+            "mappings": [
+              {
+                "value": "{{pspResponse1.result.order.errorMessage}}"
+              },
+              {
+                "value": "{{store.NOON_TABBY_INIT.outcome}}",
+                "operations": [
+                  {
+                    "name": "VALUE_MAPPER",
+                    "params": {
+                      "mappings": [
+                        {
+                          "from": "0_N",
+                          "to": "noon payments did not return a Tabby redirect URL"
+                        }
+                      ],
+                      "defaultValue": ""
+                    }
+                  }
+                ]
+              },
+              {
+                "value": "{{pspResponse1.message}}"
+              },
+              {
+                "value": "Invalid or empty response from noon payments"
+              }
+            ],
+            "operations": [
+              {
+                "name": "GET_FIRST_NON_EMPTY_STRING"
+              }
+            ]
           }
         ],
         "operations": [
