@@ -1553,10 +1553,7 @@
                                     "name": "GET_FIRST_NON_EMPTY_STRING"
                                   },
                                   {
-                                    "name": "STRING_TO_DOUBLE"
-                                  },
-                                  {
-                                    "name": "DOUBLE_TO_FLOOR"
+                                    "name": "STRING_TO_INTEGER"
                                   }
                                 ]
                               },
@@ -1567,6 +1564,9 @@
                             "operations": [
                               {
                                 "name": "LIST_VALUE_MULTIPLY"
+                              },
+                              {
+                                "name": "DOUBLE_TO_FLOOR"
                               }
                             ]
                           }
@@ -1785,10 +1785,7 @@
                                 "name": "GET_FIRST_NON_EMPTY_STRING"
                               },
                               {
-                                "name": "STRING_TO_DOUBLE"
-                              },
-                              {
-                                "name": "DOUBLE_TO_FLOOR"
+                                "name": "STRING_TO_INTEGER"
                               }
                             ]
                           },
@@ -1799,6 +1796,9 @@
                         "operations": [
                           {
                             "name": "LIST_VALUE_MULTIPLY"
+                          },
+                          {
+                            "name": "DOUBLE_TO_FLOOR"
                           }
                         ]
                       },
@@ -1840,6 +1840,22 @@
                 "name": "KEY_VALUE_LIST_TO_OBJECT"
               }
             ]
+          },
+          {
+            "key": "dynamicPayinDetail",
+            "skipIf": "{{store.mmResult.isMMFailed}}",
+            "mappings": [
+              {
+                "key": "clabe",
+                "mappings": [
+                  { "value": "{{pspResponse4.metadata.virtual_account}}" },
+                  { "value": "{{pspResponse4.metadata.provider_detail.virtual_account}}" },
+                  { "value": "" }
+                ],
+                "operations": [ { "name": "GET_FIRST_NON_EMPTY_STRING" } ]
+              }
+            ],
+            "operations": [ { "name": "KEY_VALUE_LIST_TO_OBJECT" } ]
           },
           {
             "key": "redirectUrl",
