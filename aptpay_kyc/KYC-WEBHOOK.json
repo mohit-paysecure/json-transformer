@@ -1,0 +1,662 @@
+[
+ {
+  "requestMapping": {
+   "method": "POST",
+   "url": {
+    "mappings": [
+     {
+      "value": "about:blank"
+     }
+    ]
+   },
+   "body": {
+    "mappings": [
+     {
+      "key": "code",
+      "value": "success"
+     },
+     {
+      "key": "providerReferenceId",
+      "required": true,
+      "mappings": [
+       {
+        "value": "{{webhookRequest.id}}"
+       },
+       {
+        "value": "{{webhookRequest.data.id}}"
+       },
+       {
+        "value": ""
+       }
+      ],
+      "operations": [
+       {
+        "name": "GET_FIRST_NON_EMPTY_STRING"
+       }
+      ]
+     },
+     {
+      "key": "receivedSignature",
+      "value": "{{webhookRequestHeader.body-hash}}"
+     },
+     {
+      "key": "generatedSignature",
+      "mappings": [
+       {
+        "key": "input",
+        "value": "{{webhookRequestHeader.x-raw-body}}"
+       },
+       {
+        "key": "secretKey",
+        "value": "{{kycProvider.authKey}}",
+        "operations": [
+         {
+          "name": "SPLIT_STRING",
+          "params": {
+           "delimiter": "##"
+          }
+         },
+         {
+          "name": "GET_ELEMENT_AT_INDEX",
+          "params": {
+           "index": 1,
+           "defaultValue": ""
+          }
+         }
+        ]
+       }
+      ],
+      "operations": [
+       {
+        "name": "KEY_VALUE_LIST_TO_OBJECT"
+       },
+       {
+        "name": "COMPUTE_HMAC_SHA",
+        "params": {
+         "algorithm": "HmacSHA512",
+         "outputFormat": "HEX"
+        }
+       }
+      ]
+     },
+     {
+      "key": "rejectFromInfo",
+      "hidden": true,
+      "storeIn": "aptpay",
+      "mappings": [
+       {
+        "key": "list",
+        "value": "{{webhookRequest.info}}"
+       },
+       {
+        "key": "matchValue",
+        "value": "reject"
+       }
+      ],
+      "operations": [
+       {
+        "name": "KEY_VALUE_LIST_TO_OBJECT"
+       },
+       {
+        "name": "FIND_OBJECT_IN_LIST_BY_FIELD_MATCH",
+        "params": {
+         "fieldPath": "decision",
+         "extractField": "code"
+        }
+       }
+      ]
+     },
+     {
+      "key": "rejectFromWarnings",
+      "hidden": true,
+      "storeIn": "aptpay",
+      "mappings": [
+       {
+        "key": "list",
+        "value": "{{webhookRequest.data.data.warnings}}"
+       },
+       {
+        "key": "matchValue",
+        "value": "reject"
+       }
+      ],
+      "operations": [
+       {
+        "name": "KEY_VALUE_LIST_TO_OBJECT"
+       },
+       {
+        "name": "FIND_OBJECT_IN_LIST_BY_FIELD_MATCH",
+        "params": {
+         "fieldPath": "decision",
+         "extractField": "code"
+        }
+       }
+      ]
+     },
+     {
+      "key": "whDecision",
+      "hidden": true,
+      "storeIn": "aptpay",
+      "mappings": [
+       {
+        "value": "{{webhookRequest.decision}}"
+       },
+       {
+        "value": "{{webhookRequest.data.decision}}"
+       },
+       {
+        "value": ""
+       }
+      ],
+      "operations": [
+       {
+        "name": "GET_FIRST_NON_EMPTY_STRING"
+       }
+      ]
+     },
+     {
+      "key": "endMissing",
+      "hidden": true,
+      "storeIn": "aptpay",
+      "value": "{{webhookRequest.data.endDate}}",
+      "operations": [
+       {
+        "name": "CHECK_IF_EMPTY"
+       }
+      ]
+     },
+     {
+      "key": "expiredByStatus",
+      "hidden": true,
+      "storeIn": "aptpay",
+      "value": "{{webhookRequest.status}}",
+      "operations": [
+       {
+        "name": "VALUE_MAPPER",
+        "params": {
+         "mappings": [
+          {
+           "from": "PAYEE_VERIFICATION_FAILED",
+           "to": "KYC_EXPIRED"
+          }
+         ],
+         "defaultValue": ""
+        }
+       }
+      ]
+     },
+     {
+      "key": "expiredByReason",
+      "hidden": true,
+      "storeIn": "aptpay",
+      "value": "{{webhookRequest.data.failReason}}",
+      "operations": [
+       {
+        "name": "VALUE_MAPPER",
+        "params": {
+         "mappings": [
+          {
+           "from": "Expired",
+           "to": "KYC_EXPIRED"
+          },
+          {
+           "from": "expired",
+           "to": "KYC_EXPIRED"
+          },
+          {
+           "from": "EXPIRED",
+           "to": "KYC_EXPIRED"
+          }
+         ],
+         "defaultValue": ""
+        }
+       }
+      ]
+     },
+     {
+      "key": "failCodeEmpty",
+      "hidden": true,
+      "storeIn": "aptpay",
+      "value": "{{webhookRequest.data.failCode}}",
+      "operations": [
+       {
+        "name": "CHECK_IF_EMPTY"
+       }
+      ]
+     },
+     {
+      "key": "failCodeStatus",
+      "hidden": true,
+      "storeIn": "aptpay",
+      "mappings": [
+       {
+        "value": "{{store.aptpay.failCodeEmpty}}"
+       },
+       {
+        "value": "|"
+       },
+       {
+        "value": "{{webhookRequest.data.failCode}}"
+       }
+      ],
+      "operations": [
+       {
+        "name": "LIST_VALUE_JOIN"
+       },
+       {
+        "name": "VALUE_MAPPER",
+        "params": {
+         "mappings": [
+          {
+           "from": "true|",
+           "to": ""
+          },
+          {
+           "from": "false|0",
+           "to": "KYC_EXPIRED"
+          },
+          {
+           "from": "false|1",
+           "to": "RESUBMISSION_REQUIRED"
+          },
+          {
+           "from": "false|2",
+           "to": "KYC_REJECTED"
+          },
+          {
+           "from": "false|3",
+           "to": "RESUBMISSION_REQUIRED"
+          },
+          {
+           "from": "false|4",
+           "to": "RESUBMISSION_REQUIRED"
+          },
+          {
+           "from": "false|5",
+           "to": "RESUBMISSION_REQUIRED"
+          },
+          {
+           "from": "false|6",
+           "to": "RESUBMISSION_REQUIRED"
+          },
+          {
+           "from": "false|7",
+           "to": "RESUBMISSION_REQUIRED"
+          },
+          {
+           "from": "false|8",
+           "to": "RESUBMISSION_REQUIRED"
+          },
+          {
+           "from": "false|9",
+           "to": "KYC_REJECTED"
+          },
+          {
+           "from": "false|10",
+           "to": "RESUBMISSION_REQUIRED"
+          },
+          {
+           "from": "false|11",
+           "to": "RESUBMISSION_REQUIRED"
+          },
+          {
+           "from": "false|12",
+           "to": "KYC_REJECTED"
+          },
+          {
+           "from": "false|13",
+           "to": "KYC_REJECTED"
+          },
+          {
+           "from": "false|14",
+           "to": "KYC_REJECTED"
+          },
+          {
+           "from": "false|15",
+           "to": "RESUBMISSION_REQUIRED"
+          },
+          {
+           "from": "false|16",
+           "to": "KYC_REJECTED"
+          },
+          {
+           "from": "false|33",
+           "to": "KYC_EXPIRED"
+          },
+          {
+           "from": "false|99",
+           "to": "RESUBMISSION_REQUIRED"
+          }
+         ],
+         "defaultValue": "RESUBMISSION_REQUIRED"
+        }
+       }
+      ]
+     },
+     {
+      "key": "rejectCode",
+      "hidden": true,
+      "storeIn": "aptpay",
+      "mappings": [
+       {
+        "value": "{{store.aptpay.rejectFromInfo}}"
+       },
+       {
+        "value": "{{store.aptpay.rejectFromWarnings}}"
+       },
+       {
+        "value": ""
+       }
+      ],
+      "operations": [
+       {
+        "name": "GET_FIRST_NON_EMPTY_STRING"
+       }
+      ]
+     },
+     {
+      "key": "rejectEmpty",
+      "hidden": true,
+      "storeIn": "aptpay",
+      "value": "{{store.aptpay.rejectCode}}",
+      "operations": [
+       {
+        "name": "CHECK_IF_EMPTY"
+       }
+      ]
+     },
+     {
+      "key": "rejectStatus",
+      "hidden": true,
+      "storeIn": "aptpay",
+      "mappings": [
+       {
+        "value": "{{store.aptpay.rejectEmpty}}"
+       },
+       {
+        "value": "|"
+       },
+       {
+        "value": "{{store.aptpay.rejectCode}}"
+       }
+      ],
+      "operations": [
+       {
+        "name": "LIST_VALUE_JOIN"
+       },
+       {
+        "name": "VALUE_MAPPER",
+        "params": {
+         "mappings": [
+          {
+           "from": "true|",
+           "to": ""
+          },
+          {
+           "from": "false|DOCUPASS_TOO_MANY_ATTEMPTS",
+           "to": "RESUBMISSION_REQUIRED"
+          },
+          {
+           "from": "false|EXPIRED",
+           "to": "KYC_EXPIRED"
+          }
+         ],
+         "defaultValue": "KYC_REJECTED"
+        }
+       }
+      ]
+     },
+     {
+      "key": "decisionStatus",
+      "hidden": true,
+      "storeIn": "aptpay",
+      "value": "{{store.aptpay.whDecision}}",
+      "operations": [
+       {
+        "name": "VALUE_MAPPER",
+        "params": {
+         "mappings": [
+          {
+           "from": "reject",
+           "to": "KYC_REJECTED"
+          },
+          {
+           "from": "REJECT",
+           "to": "KYC_REJECTED"
+          }
+         ],
+         "defaultValue": ""
+        }
+       }
+      ]
+     },
+     {
+      "key": "amlEmpty",
+      "hidden": true,
+      "storeIn": "aptpay",
+      "value": "{{webhookRequest.data.aml.0}}",
+      "operations": [
+       {
+        "name": "CHECK_IF_EMPTY"
+       }
+      ]
+     },
+     {
+      "key": "amlStatus",
+      "hidden": true,
+      "storeIn": "aptpay",
+      "value": "{{store.aptpay.amlEmpty}}",
+      "operations": [
+       {
+        "name": "VALUE_MAPPER",
+        "params": {
+         "mappings": [
+          {
+           "from": false,
+           "to": "KYC_REJECTED"
+          }
+         ],
+         "defaultValue": ""
+        }
+       }
+      ]
+     },
+     {
+      "key": "approveStatus",
+      "hidden": true,
+      "storeIn": "aptpay",
+      "mappings": [
+       {
+        "value": "{{webhookRequest.status}}"
+       },
+       {
+        "value": "|"
+       },
+       {
+        "value": "{{store.aptpay.endMissing}}"
+       },
+       {
+        "value": "|"
+       },
+       {
+        "value": "{{webhookRequest.data.success}}"
+       }
+      ],
+      "operations": [
+       {
+        "name": "LIST_VALUE_JOIN"
+       },
+       {
+        "name": "VALUE_MAPPER",
+        "params": {
+         "mappings": [
+          {
+           "from": "PAYEE_VERIFICATION_COMPLETED|false|1",
+           "to": "KYC_APPROVED"
+          },
+          {
+           "from": "PAYEE_VERIFICATION_COMPLETED|false|true",
+           "to": "KYC_APPROVED"
+          }
+         ],
+         "defaultValue": ""
+        }
+       }
+      ]
+     },
+     {
+      "key": "status",
+      "mappings": [
+       {
+        "value": "{{store.aptpay.expiredByStatus}}"
+       },
+       {
+        "value": "{{store.aptpay.expiredByReason}}"
+       },
+       {
+        "value": "{{store.aptpay.failCodeStatus}}"
+       },
+       {
+        "value": "{{store.aptpay.rejectStatus}}"
+       },
+       {
+        "value": "{{store.aptpay.decisionStatus}}"
+       },
+       {
+        "value": "{{store.aptpay.amlStatus}}"
+       },
+       {
+        "value": "{{store.aptpay.approveStatus}}"
+       },
+       {
+        "value": ""
+       }
+      ],
+      "operations": [
+       {
+        "name": "GET_FIRST_NON_EMPTY_STRING"
+       }
+      ]
+     },
+     {
+      "key": "amlLabel",
+      "hidden": true,
+      "storeIn": "aptpay",
+      "value": "{{store.aptpay.amlEmpty}}",
+      "operations": [
+       {
+        "name": "VALUE_MAPPER",
+        "params": {
+         "mappings": [
+          {
+           "from": false,
+           "to": "AML_MATCH"
+          }
+         ],
+         "defaultValue": ""
+        }
+       }
+      ]
+     },
+     {
+      "key": "decisionReasons",
+      "mappings": [
+       {
+        "value": "{{store.aptpay.rejectCode}}"
+       },
+       {
+        "value": "{{webhookRequest.data.failReason}}"
+       },
+       {
+        "value": "{{store.aptpay.amlLabel}}"
+       },
+       {
+        "value": ""
+       }
+      ],
+      "operations": [
+       {
+        "name": "GET_FIRST_NON_EMPTY_STRING"
+       }
+      ]
+     },
+     {
+      "key": "message",
+      "value": "{{webhookRequest.data.failReason}}"
+     },
+     {
+      "key": "providerReview",
+      "mappings": [
+       {
+        "key": "event",
+        "value": "{{webhookRequest.status}}"
+       },
+       {
+        "key": "verificationId",
+        "value": "{{webhookRequest.id}}"
+       },
+       {
+        "key": "success",
+        "value": "{{webhookRequest.data.success}}"
+       },
+       {
+        "key": "failCode",
+        "value": "{{webhookRequest.data.failCode}}"
+       },
+       {
+        "key": "failReason",
+        "value": "{{webhookRequest.data.failReason}}"
+       },
+       {
+        "key": "rejectWarning",
+        "value": "{{store.aptpay.rejectCode}}"
+       },
+       {
+        "key": "amlMatch",
+        "value": "{{store.aptpay.amlLabel}}"
+       },
+       {
+        "key": "documentType",
+        "value": "{{webhookRequest.data.data.documentType}}"
+       },
+       {
+        "key": "documentCountry",
+        "value": "{{webhookRequest.data.data.countryIso2}}"
+       },
+       {
+        "key": "faceMatch",
+        "value": "{{webhookRequest.data.face.isIdentical}}"
+       },
+       {
+        "key": "ipCountry",
+        "value": "{{webhookRequest.data.userIpData.countryCode}}"
+       },
+       {
+        "key": "ipProxy",
+        "value": "{{webhookRequest.data.userIpData.proxy}}"
+       },
+       {
+        "key": "startDate",
+        "value": "{{webhookRequest.data.startDate}}"
+       },
+       {
+        "key": "endDate",
+        "value": "{{webhookRequest.data.endDate}}"
+       }
+      ],
+      "operations": [
+       {
+        "name": "KEY_VALUE_LIST_TO_OBJECT"
+       }
+      ]
+     }
+    ],
+    "operations": [
+     {
+      "name": "KEY_VALUE_LIST_TO_OBJECT"
+     }
+    ]
+   }
+  }
+ }
+]

@@ -1,0 +1,315 @@
+[
+ {
+  "requestMapping": {
+   "method": "POST",
+   "url": {
+    "mappings": [
+     {
+      "value": "https://sec.sandbox.aptpay.com"
+     },
+     {
+      "value": "/identity/vp/sendverificationlink"
+     }
+    ],
+    "operations": [
+     {
+      "name": "LIST_VALUE_JOIN"
+     }
+    ]
+   },
+   "headers": {
+    "mappings": [
+     {
+      "key": "Content-Type",
+      "value": "application/json",
+      "required": true
+     },
+     {
+      "key": "AptPayApiKey",
+      "value": "{{kycProvider.authKey}}",
+      "operations": [
+       {
+        "name": "SPLIT_STRING",
+        "params": {
+         "delimiter": "##"
+        }
+       },
+       {
+        "name": "GET_ELEMENT_AT_INDEX",
+        "params": {
+         "index": 0,
+         "defaultValue": ""
+        }
+       }
+      ],
+      "required": true
+     },
+     {
+      "key": "body-hash",
+      "required": true,
+      "mappings": [
+       {
+        "key": "input",
+        "value": "{{kycSign.body}}"
+       },
+       {
+        "key": "secretKey",
+        "value": "{{kycProvider.authKey}}",
+        "operations": [
+         {
+          "name": "SPLIT_STRING",
+          "params": {
+           "delimiter": "##"
+          }
+         },
+         {
+          "name": "GET_ELEMENT_AT_INDEX",
+          "params": {
+           "index": 1,
+           "defaultValue": ""
+          }
+         }
+        ]
+       }
+      ],
+      "operations": [
+       {
+        "name": "KEY_VALUE_LIST_TO_OBJECT"
+       },
+       {
+        "name": "COMPUTE_HMAC_SHA",
+        "params": {
+         "algorithm": "HmacSHA512",
+         "outputFormat": "HEX"
+        }
+       }
+      ]
+     }
+    ],
+    "operations": [
+     {
+      "name": "KEY_VALUE_LIST_TO_OBJECT"
+     }
+    ]
+   },
+   "body": {
+    "mappings": [
+     {
+      "key": "firstName",
+      "mappings": [
+       {
+        "value": "{{customer.fullName}}",
+        "operations": [
+         {
+          "name": "SPLIT_STRING",
+          "params": {
+           "delimiter": "\\s+"
+          }
+         },
+         {
+          "name": "GET_ELEMENT_AT_INDEX",
+          "params": {
+           "index": 0,
+           "fromLast": false,
+           "defaultValue": ""
+          }
+         }
+        ]
+       },
+       {
+        "value": "{{kycMetadata.firstName}}"
+       },
+       {
+        "value": ""
+       }
+      ],
+      "operations": [
+       {
+        "name": "GET_FIRST_NON_EMPTY_STRING"
+       }
+      ]
+     },
+     {
+      "key": "lastName",
+      "mappings": [
+       {
+        "value": "{{customer.fullName}}",
+        "operations": [
+         {
+          "name": "SPLIT_STRING",
+          "params": {
+           "delimiter": "\\s+"
+          }
+         },
+         {
+          "name": "GET_ELEMENT_AT_INDEX",
+          "params": {
+           "index": 0,
+           "fromLast": true,
+           "defaultValue": ""
+          }
+         }
+        ]
+       },
+       {
+        "value": "{{kycMetadata.lastName}}"
+       },
+       {
+        "value": ""
+       }
+      ],
+      "operations": [
+       {
+        "name": "GET_FIRST_NON_EMPTY_STRING"
+       }
+      ]
+     },
+     {
+      "key": "redirectUri",
+      "value": "{{kycRedirect.returnUrl}}"
+     }
+    ],
+    "operations": [
+     {
+      "name": "KEY_VALUE_LIST_TO_OBJECT"
+     }
+    ]
+   }
+  },
+  "responseMapping": {
+   "body": {
+    "mappings": [
+     {
+      "key": "urlMissing",
+      "hidden": true,
+      "storeIn": "aptpay",
+      "value": "{{pspResponse0.url}}",
+      "operations": [
+       {
+        "name": "CHECK_IF_EMPTY"
+       }
+      ]
+     },
+     {
+      "key": "urlPresent",
+      "hidden": true,
+      "storeIn": "aptpay",
+      "value": "{{store.aptpay.urlMissing}}",
+      "operations": [
+       {
+        "name": "VALUE_MAPPER",
+        "params": {
+         "mappings": [
+          {
+           "from": true,
+           "to": false
+          }
+         ],
+         "defaultValue": true
+        }
+       }
+      ]
+     },
+     {
+      "key": "code",
+      "value": "{{store.aptpay.urlMissing}}",
+      "operations": [
+       {
+        "name": "VALUE_MAPPER",
+        "params": {
+         "mappings": [
+          {
+           "from": false,
+           "to": "success"
+          }
+         ],
+         "defaultValue": "fail"
+        }
+       }
+      ]
+     },
+     {
+      "key": "status",
+      "value": "{{store.aptpay.urlMissing}}",
+      "operations": [
+       {
+        "name": "VALUE_MAPPER",
+        "params": {
+         "mappings": [
+          {
+           "from": false,
+           "to": "AWAITING_USER"
+          }
+         ],
+         "defaultValue": "KYC_FAILED"
+        }
+       }
+      ]
+     },
+     {
+      "key": "terminal",
+      "value": "true"
+     },
+     {
+      "key": "providerReferenceId",
+      "value": "{{pspResponse0.id}}"
+     },
+     {
+      "key": "redirectUrl",
+      "value": "{{pspResponse0.url}}"
+     },
+     {
+      "key": "pollAfterSeconds",
+      "value": "900"
+     },
+     {
+      "key": "message",
+      "skipIf": "{{store.aptpay.urlPresent}}",
+      "mappings": [
+       {
+        "value": "AptPay sendverificationlink failed: HTTP "
+       },
+       {
+        "value": "{{kycHttp0.statusCode}}"
+       },
+       {
+        "value": " "
+       },
+       {
+        "value": "{{pspResponse0.error_code}}"
+       }
+      ],
+      "operations": [
+       {
+        "name": "LIST_VALUE_JOIN"
+       }
+      ]
+     },
+     {
+      "key": "providerReview",
+      "mappings": [
+       {
+        "key": "session",
+        "value": "{{pspResponse0.session}}"
+       },
+       {
+        "key": "errorCode",
+        "value": "{{pspResponse0.error_code}}"
+       }
+      ],
+      "operations": [
+       {
+        "name": "KEY_VALUE_LIST_TO_OBJECT"
+       }
+      ]
+     }
+    ],
+    "operations": [
+     {
+      "name": "KEY_VALUE_LIST_TO_OBJECT"
+     }
+    ]
+   }
+  }
+ }
+]
