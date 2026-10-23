@@ -194,7 +194,7 @@
                       "to": "payout_in_process"
                     }
                   ],
-                  "defaultValue": "payout_failed"
+                  "defaultValue": "payment_failed"
                 }
               }
             ]
