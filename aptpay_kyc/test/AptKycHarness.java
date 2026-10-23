@@ -131,6 +131,7 @@ public class AptKycHarness {
         check("no email/phone", body.has("email") || body.has("phone"), false);
         check("firstName", body.optString("firstName", null), wantFirst);
         check("lastName", body.optString("lastName", null), wantLast);
+        check("requireGeoLocation is boolean true", body.opt("requireGeoLocation"), Boolean.TRUE);
 
         t.setContextPayload(ContextKey.PSP_RESPONSE, JsonTransformerUtility.processResponseBody(sample(resp)), 0);
         t.setContextPayload("kycHttp", new JSONObject().put("statusCode", String.valueOf(http)), 0);

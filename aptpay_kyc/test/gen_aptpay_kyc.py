@@ -192,6 +192,8 @@ initiate = [{
                 {"key": "firstName", **name_part(from_last=False, metadata_key="firstName")},
                 {"key": "lastName", **name_part(from_last=True, metadata_key="lastName")},
                 {"key": "redirectUri", "value": "{{kycRedirect.returnUrl}}"},
+                # Always on: AptPay asks the subject's device for its location during verification.
+                {"key": "requireGeoLocation", "value": "true", "operations": [op("STRING_TO_BOOLEAN")]},
             ],
             "operations": [KV],
         },

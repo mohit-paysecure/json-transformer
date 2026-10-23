@@ -167,6 +167,15 @@
      {
       "key": "redirectUri",
       "value": "{{kycRedirect.returnUrl}}"
+     },
+     {
+      "key": "requireGeoLocation",
+      "value": "true",
+      "operations": [
+       {
+        "name": "STRING_TO_BOOLEAN"
+       }
+      ]
      }
     ],
     "operations": [

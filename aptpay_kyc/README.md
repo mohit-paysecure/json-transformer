@@ -50,7 +50,9 @@ table. Needs a Java change (route before logging) before production.
 
 **KYC-INITIATE** — sends `firstName`/`lastName` (customer, then kycMetadata) and
 `redirectUri = {{kycRedirect.returnUrl}}`. **No email/phone on purpose**: either makes AptPay send its
-own link. Emits `providerReferenceId = id`, `redirectUrl = url`, `AWAITING_USER`, `terminal`,
+own link. Always sends `requireGeoLocation: true` (fixed in the mapping, not taken from the
+request). Names come from `customer.fullName` (first / last word), falling back to `kycMetadata`.
+Emits `providerReferenceId = id`, `redirectUrl = url`, `AWAITING_USER`, `terminal`,
 `pollAfterSeconds = 900`. If no `url` comes back (e.g. 429 R001) it emits `KYC_FAILED` with the HTTP
 status and AptPay error code — otherwise the record would be parked and polled for a session that
 does not exist.
