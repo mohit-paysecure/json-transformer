@@ -1,0 +1,617 @@
+[
+  {
+    "requestMapping": {
+      "method": "POST",
+      "url": {
+        "mappings": [
+          {
+            "value": "https://api.live.waverlite.com/1.0/wallet/wave-token/create"
+          }
+        ],
+        "operations": [
+          {
+            "name": "LIST_VALUE_JOIN"
+          }
+        ]
+      },
+      "headers": {
+        "mappings": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "required": true
+          },
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "required": true
+          },
+          {
+            "key": "User-Agent",
+            "value": "Paysecure",
+            "required": true
+          },
+          {
+            "key": "Private-Key",
+            "value": "{{bankTransaction.usedAuthKey}}",
+            "operations": [
+              {
+                "name": "SPLIT_STRING",
+                "params": {
+                  "delimiter": "##"
+                }
+              },
+              {
+                "name": "GET_ELEMENT_AT_INDEX",
+                "params": {
+                  "index": 0
+                }
+              }
+            ],
+            "required": true
+          }
+        ],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      },
+      "body": {
+        "mappings": [
+          {
+            "key": "invert",
+            "value": "false",
+            "operations": [
+              {
+                "name": "STRING_TO_BOOLEAN"
+              }
+            ]
+          },
+          {
+            "key": "amount",
+            "value": "{{payout.fx_Amount}}",
+            "required": true,
+            "operations": [
+              {
+                "name": "DOUBLE_TO_FLOOR"
+              }
+            ]
+          },
+          {
+            "key": "service",
+            "value": "DIRECT_DEPOSIT"
+          },
+          {
+            "key": "method",
+            "value": "{{bankTransaction.usedAuthKey}}",
+            "operations": [
+              {
+                "name": "SPLIT_STRING",
+                "params": {
+                  "delimiter": "##"
+                }
+              },
+              {
+                "name": "GET_ELEMENT_AT_INDEX",
+                "params": {
+                  "index": 2
+                }
+              }
+            ],
+            "required": true
+          },
+          {
+            "key": "source",
+            "mappings": [
+              {
+                "key": "wallet_key",
+                "value": "{{bankTransaction.usedAuthKey}}",
+                "operations": [
+                  {
+                    "name": "SPLIT_STRING",
+                    "params": {
+                      "delimiter": "##"
+                    }
+                  },
+                  {
+                    "name": "GET_ELEMENT_AT_INDEX",
+                    "params": {
+                      "index": 1
+                    }
+                  }
+                ],
+                "required": true
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              }
+            ]
+          },
+          {
+            "key": "target",
+            "mappings": [
+              {
+                "key": "country_code",
+                "value": "{{payout.client.country}}",
+                "operations": [
+                  {
+                    "name": "STRING_TO_UPPERCASE"
+                  },
+                  {
+                    "name": "CONVERT_COUNTRYCODE_ALPHA2_TO_ALPHA3"
+                  }
+                ],
+                "required": true
+              },
+              {
+                "key": "currency_code",
+                "value": "{{payout.fx_Currency}}",
+                "required": true
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              }
+            ]
+          }
+        ],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      }
+    },
+    "responseMapping": {
+      "body": {
+        "mappings": [
+          {
+            "key": "isWaveTokenMissing",
+            "hidden": true,
+            "storeIn": "waverliteTok",
+            "value": "{{pspResponse0.data.wave_token}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_EMPTY"
+              }
+            ]
+          },
+          {
+            "key": "isTokenOk",
+            "mappings": [
+              {
+                "value": "{{pspResponse0.code}}"
+              },
+              {
+                "value": "|"
+              },
+              {
+                "value": "{{pspResponse0.state}}"
+              },
+              {
+                "value": "|"
+              },
+              {
+                "value": "{{store.waverliteTok.isWaveTokenMissing}}"
+              }
+            ],
+            "operations": [
+              {
+                "name": "LIST_VALUE_JOIN"
+              },
+              {
+                "name": "STRING_TO_UPPERCASE"
+              },
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": "2000|TRUE|FALSE",
+                      "to": true
+                    }
+                  ],
+                  "defaultValue": false
+                }
+              }
+            ],
+            "hidden": true,
+            "storeIn": "waverliteTok"
+          },
+          {
+            "key": "code",
+            "value": "{{store.waverliteTok.isTokenOk}}",
+            "operations": [
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": true,
+                      "to": "success"
+                    }
+                  ],
+                  "defaultValue": "error"
+                }
+              }
+            ]
+          },
+          {
+            "key": "status",
+            "value": "{{store.waverliteTok.isTokenOk}}",
+            "operations": [
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": true,
+                      "to": "payout_in_process"
+                    }
+                  ],
+                  "defaultValue": "payment_failed"
+                }
+              }
+            ]
+          },
+          {
+            "key": "message",
+            "mappings": [
+              {
+                "value": "{{pspResponse0.data.reason}}"
+              },
+              {
+                "value": "{{pspResponse0.message}}"
+              },
+              {
+                "value": ""
+              }
+            ],
+            "operations": [
+              {
+                "name": "GET_FIRST_NON_EMPTY_STRING"
+              }
+            ]
+          },
+          {
+            "key": "pspToken",
+            "value": "{{pspResponse0.data.wave_token}}"
+          }
+        ],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "requestMapping": {
+      "method": "POST",
+      "url": {
+        "mappings": [
+          {
+            "value": "https://api.live.waverlite.com/1.0/payout/direct-deposit/send"
+          }
+        ],
+        "operations": [
+          {
+            "name": "LIST_VALUE_JOIN"
+          }
+        ]
+      },
+      "headers": {
+        "mappings": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "required": true
+          },
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "required": true
+          },
+          {
+            "key": "User-Agent",
+            "value": "Paysecure",
+            "required": true
+          },
+          {
+            "key": "Private-Key",
+            "value": "{{bankTransaction.usedAuthKey}}",
+            "operations": [
+              {
+                "name": "SPLIT_STRING",
+                "params": {
+                  "delimiter": "##"
+                }
+              },
+              {
+                "name": "GET_ELEMENT_AT_INDEX",
+                "params": {
+                  "index": 0
+                }
+              }
+            ],
+            "required": true
+          }
+        ],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      },
+      "body": {
+        "mappings": [
+          {
+            "key": "selectedBank",
+            "hidden": true,
+            "storeIn": "waverliteSel",
+            "value": "{{extraParams.code}}",
+            "operations": [
+              {
+                "name": "OBJECT_TO_JSON"
+              }
+            ]
+          },
+          {
+            "key": "accountNameFromBeneficiary",
+            "hidden": true,
+            "storeIn": "waverliteSel",
+            "value": "{{payout.beneficiaryDetail.bankAccountName}}",
+            "operations": [
+              {
+                "name": "STRING_PATTERN_MATCH",
+                "params": {
+                  "regex": "^(?i)(?!\\s*n/?a\\s*$).*\\S.*$",
+                  "defaultValue": ""
+                }
+              }
+            ]
+          },
+          {
+            "key": "wallet_key",
+            "value": "{{bankTransaction.usedAuthKey}}",
+            "operations": [
+              {
+                "name": "SPLIT_STRING",
+                "params": {
+                  "delimiter": "##"
+                }
+              },
+              {
+                "name": "GET_ELEMENT_AT_INDEX",
+                "params": {
+                  "index": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          {
+            "key": "country_code",
+            "value": "{{payout.client.country}}",
+            "operations": [
+              {
+                "name": "STRING_TO_UPPERCASE"
+              },
+              {
+                "name": "CONVERT_COUNTRYCODE_ALPHA2_TO_ALPHA3"
+              }
+            ],
+            "required": true
+          },
+          {
+            "key": "wave_token",
+            "required": true,
+            "mappings": [
+              {
+                "value": "{{pspResponse0.data.wave_token}}"
+              },
+              {
+                "value": "{{bankTransaction.token}}"
+              },
+              {
+                "value": ""
+              }
+            ],
+            "operations": [
+              {
+                "name": "GET_FIRST_NON_EMPTY_STRING"
+              }
+            ]
+          },
+          {
+            "key": "recipient",
+            "mappings": [
+              {
+                "key": "institution",
+                "mappings": [
+                  {
+                    "key": "identifier",
+                    "value": "{{store.waverliteSel.selectedBank.bank.value}}"
+                  },
+                  {
+                    "key": "account_name",
+                    "mappings": [
+                      {
+                        "value": "{{store.waverliteSel.accountNameFromBeneficiary}}"
+                      },
+                      {
+                        "value": "{{payout.client.full_name}}"
+                      },
+                      {
+                        "value": "Unknown"
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "GET_FIRST_NON_EMPTY_STRING"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "account_number",
+                    "value": "{{payout.beneficiaryDetail.bankAccountNumber}}"
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "KEY_VALUE_LIST_TO_OBJECT"
+                  }
+                ]
+              },
+              {
+                "key": "narration",
+                "mappings": [
+                  {
+                    "value": "{{payout.purpose}}"
+                  },
+                  {
+                    "mappings": [
+                      {
+                        "value": "Payout Request created for "
+                      },
+                      {
+                        "value": "{{payout.payoutId}}"
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "LIST_VALUE_JOIN"
+                      }
+                    ]
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "GET_FIRST_NON_EMPTY_STRING"
+                  }
+                ]
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              }
+            ]
+          },
+          {
+            "key": "reference",
+            "value": "{{payout.payoutId}}",
+            "required": true
+          }
+        ],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      }
+    },
+    "responseMapping": {
+      "body": {
+        "mappings": [
+          {
+            "key": "status",
+            "mappings": [
+              {
+                "value": "{{pspResponse1.code}}"
+              },
+              {
+                "value": "|"
+              },
+              {
+                "value": "{{pspResponse1.state}}"
+              },
+              {
+                "value": "|"
+              },
+              {
+                "value": "{{pspResponse1.data.status}}"
+              }
+            ],
+            "operations": [
+              {
+                "name": "LIST_VALUE_JOIN"
+              },
+              {
+                "name": "STRING_TO_UPPERCASE"
+              },
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": "2000|TRUE|SUCCESSFUL",
+                      "to": "paid"
+                    },
+                    {
+                      "from": "2001|TRUE|PENDING",
+                      "to": "payout_in_process"
+                    }
+                  ],
+                  "defaultValue": "payment_failed"
+                }
+              }
+            ],
+            "storeIn": "waverliteSend"
+          },
+          {
+            "key": "code",
+            "value": "{{store.waverliteSend.status}}",
+            "operations": [
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": "paid",
+                      "to": "success"
+                    },
+                    {
+                      "from": "payout_in_process",
+                      "to": "success"
+                    }
+                  ],
+                  "defaultValue": "error"
+                }
+              }
+            ]
+          },
+          {
+            "key": "message",
+            "mappings": [
+              {
+                "value": "{{pspResponse1.data.reason}}"
+              },
+              {
+                "value": "{{pspResponse1.message}}"
+              },
+              {
+                "value": ""
+              }
+            ],
+            "operations": [
+              {
+                "name": "GET_FIRST_NON_EMPTY_STRING"
+              }
+            ]
+          }
+        ],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      }
+    }
+  }
+]

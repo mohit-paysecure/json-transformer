@@ -1,0 +1,752 @@
+[
+  {
+    "requestMapping": {
+      "method": "GET",
+      "url": {
+        "mappings": [
+          {
+            "value": "https://api.live.waverlite.com/1.0/resources/institutions/list?country_code="
+          },
+          {
+            "value": "{{store.waverlite.countryIso3}}",
+            "required": true
+          }
+        ],
+        "operations": [
+          {
+            "name": "LIST_VALUE_JOIN"
+          }
+        ]
+      },
+      "headers": {
+        "mappings": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "required": true
+          },
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "required": true
+          },
+          {
+            "key": "User-Agent",
+            "value": "Paysecure",
+            "required": true
+          },
+          {
+            "key": "Private-Key",
+            "value": "{{bankTransaction.usedAuthKey}}",
+            "operations": [
+              {
+                "name": "SPLIT_STRING",
+                "params": {
+                  "delimiter": "##"
+                }
+              },
+              {
+                "name": "GET_ELEMENT_AT_INDEX",
+                "params": {
+                  "index": 0
+                }
+              }
+            ],
+            "required": true
+          }
+        ],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      },
+      "body": {
+        "mappings": [
+          {
+            "key": "countryIso3",
+            "value": "{{payout.client.country}}",
+            "operations": [
+              {
+                "name": "STRING_TO_UPPERCASE"
+              },
+              {
+                "name": "CONVERT_COUNTRYCODE_ALPHA2_TO_ALPHA3"
+              }
+            ],
+            "hidden": true,
+            "storeIn": "waverlite",
+            "required": true
+          },
+          {
+            "key": "institutionCache",
+            "hidden": true,
+            "storeIn": "waverlite",
+            "mappings": [
+              {
+                "key": "id",
+                "mappings": [
+                  {
+                    "value": "waverlite_banktransfer_institutions_"
+                  },
+                  {
+                    "value": "{{store.waverlite.countryIso3}}"
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "LIST_VALUE_JOIN"
+                  }
+                ]
+              },
+              {
+                "key": "idType",
+                "value": "pspConfigId"
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              },
+              {
+                "name": "GET_TRANSACTION_CONTEXT_BY_ID"
+              }
+            ]
+          },
+          {
+            "key": "isCacheMiss",
+            "hidden": true,
+            "storeIn": "waverlite",
+            "value": "{{store.waverlite.institutionCache.pspConfig.value}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_EMPTY"
+              }
+            ]
+          },
+          {
+            "key": "screenAmount",
+            "hidden": true,
+            "storeIn": "waverlite",
+            "value": "{{payout.fx_Amount}}",
+            "operations": [
+              {
+                "name": "DOUBLE_TO_FLOOR"
+              }
+            ]
+          },
+          {
+            "key": "screenHolder",
+            "hidden": true,
+            "storeIn": "waverlite",
+            "mappings": [
+              {
+                "value": "{{payout.beneficiaryDetail.bankAccountName}}",
+                "operations": [
+                  {
+                    "name": "STRING_PATTERN_MATCH",
+                    "params": {
+                      "regex": "^(?i)(?!\\s*n/?a\\s*$).*\\S.*$",
+                      "defaultValue": ""
+                    }
+                  }
+                ]
+              },
+              {
+                "value": "{{payout.client.full_name}}"
+              },
+              {
+                "value": ""
+              }
+            ],
+            "operations": [
+              {
+                "name": "GET_FIRST_NON_EMPTY_STRING"
+              },
+              {
+                "name": "STRING_PATTERN_MATCH",
+                "params": {
+                  "regex": "^[\\p{L}][\\p{L} .'-]{0,59}$",
+                  "defaultValue": ""
+                }
+              }
+            ]
+          },
+          {
+            "key": "isScreenHolderMissing",
+            "hidden": true,
+            "storeIn": "waverlite",
+            "value": "{{store.waverlite.screenHolder}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_EMPTY"
+              }
+            ]
+          },
+          {
+            "key": "screenHolderRow",
+            "hidden": true,
+            "storeIn": "waverlite",
+            "skipIf": "{{store.waverlite.isScreenHolderMissing}}",
+            "mappings": [
+              {
+                "value": "<div class=\\\"wl-row\\\"><span>Account holder</span><b>"
+              },
+              {
+                "value": "{{store.waverlite.screenHolder}}"
+              },
+              {
+                "value": "</b></div>"
+              }
+            ],
+            "operations": [
+              {
+                "name": "LIST_VALUE_JOIN"
+              }
+            ]
+          },
+          {
+            "key": "screenLast4",
+            "hidden": true,
+            "storeIn": "waverlite",
+            "value": "{{payout.beneficiaryDetail.bankAccountNumber}}",
+            "operations": [
+              {
+                "name": "STRING_PATTERN_MATCH",
+                "params": {
+                  "regex": "(\\d{4})\\D*$",
+                  "captureGroup": 1,
+                  "defaultValue": ""
+                }
+              }
+            ]
+          },
+          {
+            "key": "isScreenLast4Missing",
+            "hidden": true,
+            "storeIn": "waverlite",
+            "value": "{{store.waverlite.screenLast4}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_EMPTY"
+              }
+            ]
+          },
+          {
+            "key": "screenAccountRow",
+            "hidden": true,
+            "storeIn": "waverlite",
+            "skipIf": "{{store.waverlite.isScreenLast4Missing}}",
+            "mappings": [
+              {
+                "value": "<div class=\\\"wl-row\\\"><span>Account</span><b>\\u2022\\u2022\\u2022\\u2022 "
+              },
+              {
+                "value": "{{store.waverlite.screenLast4}}"
+              },
+              {
+                "value": "</b></div>"
+              }
+            ],
+            "operations": [
+              {
+                "name": "LIST_VALUE_JOIN"
+              }
+            ]
+          },
+          {
+            "key": "screenOptionsTail",
+            "hidden": true,
+            "storeIn": "waverlite",
+            "skipIf": "{{store.waverlite.isCacheMiss}}",
+            "value": "{{store.waverlite.institutionCache.pspConfig.value}}",
+            "operations": [
+              {
+                "name": "STRING_REPLACE",
+                "params": {
+                  "target": "^\\[",
+                  "replacement": "",
+                  "occurrence": "REGEX_FIRST"
+                }
+              }
+            ]
+          },
+          {
+            "key": "skipPspCall",
+            "skipIf": "{{store.waverlite.isCacheMiss}}",
+            "value": true
+          },
+          {
+            "key": "flowReturnData",
+            "skipIf": "{{store.waverlite.isCacheMiss}}",
+            "mappings": [
+              {
+                "key": "dynamicAdditionalDetails",
+                "mappings": [
+                  {
+                    "value": "{\"page\":{\"title\":\"Choose your bank\",\"description\":\"Pick the bank that holds the account this payout should go to.\",\"layout\":{\"bodyClass\":\"provider-verification-page\",\"containerClass\":\"payment-card\"}},\"fields\":[{\"id\":\"payoutSummary\",\"name\":\"payoutSummary\",\"inputType\":\"STATICHTML\",\"dataType\":\"STRING\",\"content\":\"<style>body.provider-verification-page{background:#F4F5F7}body.provider-verification-page #pageWrapper{padding:28px 16px 40px}body.provider-verification-page #pageHeader{text-align:left;padding:0 4px;margin-bottom:18px}body.provider-verification-page #pageTitle{font-size:22px;letter-spacing:-.01em;margin-bottom:4px}body.provider-verification-page #pageDescription{font-size:14px;color:#5B616E}body.provider-verification-page .payment-card{padding:22px;overflow:visible}body.provider-verification-page .payment-card::before{border-radius:14px 14px 0 0}.wl-hero{position:relative;overflow:hidden;border-radius:16px;padding:20px 20px 18px;color:#fff;background:linear-gradient(135deg,#4C1FB0 0%,#6D3FD9 55%,#8A5CD1 100%)}.wl-hero::after{content:'';position:absolute;right:-48px;top:-48px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.08)}.wl-hero-label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.8}.wl-hero-amount{display:flex;align-items:baseline;gap:8px;margin-top:6px;font-size:34px;font-weight:700;line-height:1.1}.wl-hero-cur{font-size:15px;font-weight:600;opacity:.85}.wl-hero-rows{display:grid;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.22)}.wl-hero-rows:empty{display:none}.wl-row{display:flex;justify-content:space-between;gap:12px;font-size:13px}.wl-row span{opacity:.78}.wl-row b{font-weight:600;text-align:right;overflow-wrap:anywhere}.form-field>label{font-size:13px;font-weight:700;color:#1A1A1A;margin-bottom:8px}.selected-display{height:auto;min-height:56px;padding:10px 44px 10px 14px;border:1.5px solid #E2E5EA;border-radius:12px;transition:border-color .15s,box-shadow .15s}.selected-display:hover{border-color:#B9A6EA}.selected-display.open{border-color:#5B2DBF;box-shadow:0 0 0 4px rgba(91,45,191,.12)}.selected-display:empty::before{content:'Search or select your bank';color:#8A8F98;font-size:15px}.selected-display span{font-size:15px;font-weight:600;color:#1A1A1A}.selected-display img,.icon-option img{width:30px;height:30px;padding:3px;box-sizing:border-box;border-radius:8px;background:#F4F5F7;border:1px solid #ECEDF0;flex:0 0 auto}.options-container{margin-top:8px;max-height:340px;padding-bottom:6px;border:1px solid #E2E5EA;border-radius:14px;box-shadow:0 16px 40px rgba(16,24,40,.14)}.option-search-wrap{padding:10px;border-bottom:1px solid #F0F1F3}.form-field .option-search{height:42px;padding:0 12px 0 38px;font-size:14px;border:1.5px solid #E2E5EA;border-radius:10px;background:#F8F9FB url(\\\"data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238A8F98' stroke-width='2' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E\\\") no-repeat 12px center}.form-field .option-search:focus{border-color:#5B2DBF;background-color:#fff;box-shadow:none}.icon-option{margin:2px 6px;padding:10px;border-radius:10px;font-size:14px;color:#1A1A1A}.icon-option:hover{background:#F3EFFC}#submitBtn{height:54px;border-radius:12px;font-size:16px;font-weight:700;background:linear-gradient(135deg,#5B2DBF,#7B4FE0);box-shadow:0 10px 24px rgba(91,45,191,.28);transition:box-shadow .15s,transform .1s}#submitBtn:hover{box-shadow:0 12px 28px rgba(91,45,191,.36)}#submitBtn:active{transform:translateY(1px)}.wl-secure{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;font-size:12px;color:#6B7280}.form-field .field-error{font-size:12px;margin-top:6px;color:#B42318}#formError:not(:empty){margin-top:12px;padding:10px 12px;border-radius:10px;background:#FEF2F2;color:#B42318;font-size:13px}</style><div class=\\\"wl-hero\\\"><div class=\\\"wl-hero-label\\\">You are receiving</div><div class=\\\"wl-hero-amount\\\"><span class=\\\"wl-hero-cur\\\">"
+                  },
+                  {
+                    "value": "{{payout.fx_Currency}}"
+                  },
+                  {
+                    "value": "</span>"
+                  },
+                  {
+                    "value": "{{store.waverlite.screenAmount}}"
+                  },
+                  {
+                    "value": "</div><div class=\\\"wl-hero-rows\\\">"
+                  },
+                  {
+                    "value": "{{store.waverlite.screenHolderRow}}"
+                  },
+                  {
+                    "value": "{{store.waverlite.screenAccountRow}}"
+                  },
+                  {
+                    "value": "</div></div>\"},{\"id\":\"bank\",\"name\":\"bank\",\"label\":\"Receiving bank\",\"placeHolder\":\"Search or select your bank\",\"inputType\":\"DROPDOWN\",\"dataType\":\"STRING\",\"required\":true,\"options\":[{\"label\":\"Search or select your bank\",\"value\":\"\"},"
+                  },
+                  {
+                    "value": "{{store.waverlite.screenOptionsTail}}"
+                  },
+                  {
+                    "value": "}],\"submitUri\":\"payout/three3dsverication/submit\",\"submit\":{\"submitButtonText\":\"Continue\",\"disabledUntilValid\":false,\"secureHtml\":\"<div class=\\\"wl-secure\\\"><svg width=\\\"14\\\" height=\\\"14\\\" viewBox=\\\"0 0 24 24\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-width=\\\"2\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\"><rect x=\\\"4\\\" y=\\\"11\\\" width=\\\"16\\\" height=\\\"10\\\" rx=\\\"2\\\"/><path d=\\\"M8 11V7a4 4 0 0 1 8 0v4\\\"/></svg>Bank details are sent securely</div>\"}}"
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "LIST_VALUE_JOIN"
+                  }
+                ]
+              },
+              {
+                "key": "returnUrl",
+                "mappings": [
+                  {
+                    "value": "/showProvider/details/payout/"
+                  },
+                  {
+                    "value": "{{payout.payoutId}}"
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "LIST_VALUE_JOIN"
+                  }
+                ]
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              }
+            ]
+          }
+        ],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      }
+    },
+    "responseMapping": {
+      "body": {
+        "mappings": [
+          {
+            "key": "isInstitutionsMissing",
+            "hidden": true,
+            "storeIn": "waverliteRes",
+            "value": "{{pspResponse0.data.0.institutions}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_EMPTY"
+              }
+            ]
+          },
+          {
+            "key": "isFetchOk",
+            "mappings": [
+              {
+                "value": "{{pspResponse0.code}}"
+              },
+              {
+                "value": "|"
+              },
+              {
+                "value": "{{pspResponse0.state}}"
+              },
+              {
+                "value": "|"
+              },
+              {
+                "value": "{{store.waverliteRes.isInstitutionsMissing}}"
+              }
+            ],
+            "operations": [
+              {
+                "name": "LIST_VALUE_JOIN"
+              },
+              {
+                "name": "STRING_TO_UPPERCASE"
+              },
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": "2000|TRUE|FALSE",
+                      "to": true
+                    }
+                  ],
+                  "defaultValue": false
+                }
+              }
+            ],
+            "hidden": true,
+            "storeIn": "waverliteRes"
+          },
+          {
+            "key": "isFetchFailed",
+            "value": "{{store.waverliteRes.isFetchOk}}",
+            "operations": [
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": true,
+                      "to": false
+                    }
+                  ],
+                  "defaultValue": true
+                }
+              }
+            ],
+            "hidden": true,
+            "storeIn": "waverliteRes"
+          },
+          {
+            "key": "bankOptions",
+            "hidden": true,
+            "storeIn": "waverliteRes",
+            "skipIf": "{{store.waverliteRes.isFetchFailed}}",
+            "value": "{{pspResponse0.data.0.institutions}}",
+            "operations": [
+              {
+                "name": "LIST_FIELD_MAPPER",
+                "params": {
+                  "transform": {
+                    "label": "{{name}}",
+                    "value": "{{identifier}}",
+                    "icon": "{{logo}}"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "key": "screenAmount",
+            "hidden": true,
+            "storeIn": "waverliteRes",
+            "value": "{{payout.fx_Amount}}",
+            "operations": [
+              {
+                "name": "DOUBLE_TO_FLOOR"
+              }
+            ]
+          },
+          {
+            "key": "screenHolder",
+            "hidden": true,
+            "storeIn": "waverliteRes",
+            "mappings": [
+              {
+                "value": "{{payout.beneficiaryDetail.bankAccountName}}",
+                "operations": [
+                  {
+                    "name": "STRING_PATTERN_MATCH",
+                    "params": {
+                      "regex": "^(?i)(?!\\s*n/?a\\s*$).*\\S.*$",
+                      "defaultValue": ""
+                    }
+                  }
+                ]
+              },
+              {
+                "value": "{{payout.client.full_name}}"
+              },
+              {
+                "value": ""
+              }
+            ],
+            "operations": [
+              {
+                "name": "GET_FIRST_NON_EMPTY_STRING"
+              },
+              {
+                "name": "STRING_PATTERN_MATCH",
+                "params": {
+                  "regex": "^[\\p{L}][\\p{L} .'-]{0,59}$",
+                  "defaultValue": ""
+                }
+              }
+            ]
+          },
+          {
+            "key": "isScreenHolderMissing",
+            "hidden": true,
+            "storeIn": "waverliteRes",
+            "value": "{{store.waverliteRes.screenHolder}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_EMPTY"
+              }
+            ]
+          },
+          {
+            "key": "screenHolderRow",
+            "hidden": true,
+            "storeIn": "waverliteRes",
+            "skipIf": "{{store.waverliteRes.isScreenHolderMissing}}",
+            "mappings": [
+              {
+                "value": "<div class=\\\"wl-row\\\"><span>Account holder</span><b>"
+              },
+              {
+                "value": "{{store.waverliteRes.screenHolder}}"
+              },
+              {
+                "value": "</b></div>"
+              }
+            ],
+            "operations": [
+              {
+                "name": "LIST_VALUE_JOIN"
+              }
+            ]
+          },
+          {
+            "key": "screenLast4",
+            "hidden": true,
+            "storeIn": "waverliteRes",
+            "value": "{{payout.beneficiaryDetail.bankAccountNumber}}",
+            "operations": [
+              {
+                "name": "STRING_PATTERN_MATCH",
+                "params": {
+                  "regex": "(\\d{4})\\D*$",
+                  "captureGroup": 1,
+                  "defaultValue": ""
+                }
+              }
+            ]
+          },
+          {
+            "key": "isScreenLast4Missing",
+            "hidden": true,
+            "storeIn": "waverliteRes",
+            "value": "{{store.waverliteRes.screenLast4}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_EMPTY"
+              }
+            ]
+          },
+          {
+            "key": "screenAccountRow",
+            "hidden": true,
+            "storeIn": "waverliteRes",
+            "skipIf": "{{store.waverliteRes.isScreenLast4Missing}}",
+            "mappings": [
+              {
+                "value": "<div class=\\\"wl-row\\\"><span>Account</span><b>\\u2022\\u2022\\u2022\\u2022 "
+              },
+              {
+                "value": "{{store.waverliteRes.screenLast4}}"
+              },
+              {
+                "value": "</b></div>"
+              }
+            ],
+            "operations": [
+              {
+                "name": "LIST_VALUE_JOIN"
+              }
+            ]
+          },
+          {
+            "key": "screenOptionsTail",
+            "hidden": true,
+            "storeIn": "waverliteRes",
+            "skipIf": "{{store.waverliteRes.isFetchFailed}}",
+            "value": "{{store.waverliteRes.bankOptions}}",
+            "operations": [
+              {
+                "name": "STRING_REPLACE",
+                "params": {
+                  "target": "^\\[",
+                  "replacement": "",
+                  "occurrence": "REGEX_FIRST"
+                }
+              }
+            ]
+          },
+          {
+            "key": "code",
+            "value": "{{store.waverliteRes.isFetchOk}}",
+            "operations": [
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": true,
+                      "to": "success"
+                    }
+                  ],
+                  "defaultValue": "error"
+                }
+              }
+            ]
+          },
+          {
+            "key": "status",
+            "value": "{{store.waverliteRes.isFetchOk}}",
+            "operations": [
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": true,
+                      "to": "payout_in_process"
+                    }
+                  ],
+                  "defaultValue": "payment_failed"
+                }
+              }
+            ]
+          },
+          {
+            "key": "message",
+            "value": "{{store.waverliteRes.isFetchOk}}",
+            "operations": [
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": true,
+                      "to": "Institution bank list fetched"
+                    }
+                  ],
+                  "defaultValue": "No Bank Found for this country"
+                }
+              }
+            ]
+          },
+          {
+            "key": "redirectUrl",
+            "mappings": [
+              {
+                "value": "/showProvider/details/payout/"
+              },
+              {
+                "value": "{{payout.payoutId}}"
+              }
+            ],
+            "operations": [
+              {
+                "name": "LIST_VALUE_JOIN"
+              }
+            ],
+            "skipIf": "{{store.waverliteRes.isFetchFailed}}"
+          },
+          {
+            "key": "tempObjectThird",
+            "mappings": [
+              {
+                "value": "{\"page\":{\"title\":\"Choose your bank\",\"description\":\"Pick the bank that holds the account this payout should go to.\",\"layout\":{\"bodyClass\":\"provider-verification-page\",\"containerClass\":\"payment-card\"}},\"fields\":[{\"id\":\"payoutSummary\",\"name\":\"payoutSummary\",\"inputType\":\"STATICHTML\",\"dataType\":\"STRING\",\"content\":\"<style>body.provider-verification-page{background:#F4F5F7}body.provider-verification-page #pageWrapper{padding:28px 16px 40px}body.provider-verification-page #pageHeader{text-align:left;padding:0 4px;margin-bottom:18px}body.provider-verification-page #pageTitle{font-size:22px;letter-spacing:-.01em;margin-bottom:4px}body.provider-verification-page #pageDescription{font-size:14px;color:#5B616E}body.provider-verification-page .payment-card{padding:22px;overflow:visible}body.provider-verification-page .payment-card::before{border-radius:14px 14px 0 0}.wl-hero{position:relative;overflow:hidden;border-radius:16px;padding:20px 20px 18px;color:#fff;background:linear-gradient(135deg,#4C1FB0 0%,#6D3FD9 55%,#8A5CD1 100%)}.wl-hero::after{content:'';position:absolute;right:-48px;top:-48px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.08)}.wl-hero-label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.8}.wl-hero-amount{display:flex;align-items:baseline;gap:8px;margin-top:6px;font-size:34px;font-weight:700;line-height:1.1}.wl-hero-cur{font-size:15px;font-weight:600;opacity:.85}.wl-hero-rows{display:grid;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.22)}.wl-hero-rows:empty{display:none}.wl-row{display:flex;justify-content:space-between;gap:12px;font-size:13px}.wl-row span{opacity:.78}.wl-row b{font-weight:600;text-align:right;overflow-wrap:anywhere}.form-field>label{font-size:13px;font-weight:700;color:#1A1A1A;margin-bottom:8px}.selected-display{height:auto;min-height:56px;padding:10px 44px 10px 14px;border:1.5px solid #E2E5EA;border-radius:12px;transition:border-color .15s,box-shadow .15s}.selected-display:hover{border-color:#B9A6EA}.selected-display.open{border-color:#5B2DBF;box-shadow:0 0 0 4px rgba(91,45,191,.12)}.selected-display:empty::before{content:'Search or select your bank';color:#8A8F98;font-size:15px}.selected-display span{font-size:15px;font-weight:600;color:#1A1A1A}.selected-display img,.icon-option img{width:30px;height:30px;padding:3px;box-sizing:border-box;border-radius:8px;background:#F4F5F7;border:1px solid #ECEDF0;flex:0 0 auto}.options-container{margin-top:8px;max-height:340px;padding-bottom:6px;border:1px solid #E2E5EA;border-radius:14px;box-shadow:0 16px 40px rgba(16,24,40,.14)}.option-search-wrap{padding:10px;border-bottom:1px solid #F0F1F3}.form-field .option-search{height:42px;padding:0 12px 0 38px;font-size:14px;border:1.5px solid #E2E5EA;border-radius:10px;background:#F8F9FB url(\\\"data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238A8F98' stroke-width='2' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E\\\") no-repeat 12px center}.form-field .option-search:focus{border-color:#5B2DBF;background-color:#fff;box-shadow:none}.icon-option{margin:2px 6px;padding:10px;border-radius:10px;font-size:14px;color:#1A1A1A}.icon-option:hover{background:#F3EFFC}#submitBtn{height:54px;border-radius:12px;font-size:16px;font-weight:700;background:linear-gradient(135deg,#5B2DBF,#7B4FE0);box-shadow:0 10px 24px rgba(91,45,191,.28);transition:box-shadow .15s,transform .1s}#submitBtn:hover{box-shadow:0 12px 28px rgba(91,45,191,.36)}#submitBtn:active{transform:translateY(1px)}.wl-secure{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;font-size:12px;color:#6B7280}.form-field .field-error{font-size:12px;margin-top:6px;color:#B42318}#formError:not(:empty){margin-top:12px;padding:10px 12px;border-radius:10px;background:#FEF2F2;color:#B42318;font-size:13px}</style><div class=\\\"wl-hero\\\"><div class=\\\"wl-hero-label\\\">You are receiving</div><div class=\\\"wl-hero-amount\\\"><span class=\\\"wl-hero-cur\\\">"
+              },
+              {
+                "value": "{{payout.fx_Currency}}"
+              },
+              {
+                "value": "</span>"
+              },
+              {
+                "value": "{{store.waverliteRes.screenAmount}}"
+              },
+              {
+                "value": "</div><div class=\\\"wl-hero-rows\\\">"
+              },
+              {
+                "value": "{{store.waverliteRes.screenHolderRow}}"
+              },
+              {
+                "value": "{{store.waverliteRes.screenAccountRow}}"
+              },
+              {
+                "value": "</div></div>\"},{\"id\":\"bank\",\"name\":\"bank\",\"label\":\"Receiving bank\",\"placeHolder\":\"Search or select your bank\",\"inputType\":\"DROPDOWN\",\"dataType\":\"STRING\",\"required\":true,\"options\":[{\"label\":\"Search or select your bank\",\"value\":\"\"},"
+              },
+              {
+                "value": "{{store.waverliteRes.screenOptionsTail}}"
+              },
+              {
+                "value": "}],\"submitUri\":\"payout/three3dsverication/submit\",\"submit\":{\"submitButtonText\":\"Continue\",\"disabledUntilValid\":false,\"secureHtml\":\"<div class=\\\"wl-secure\\\"><svg width=\\\"14\\\" height=\\\"14\\\" viewBox=\\\"0 0 24 24\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-width=\\\"2\\\" stroke-linecap=\\\"round\\\" stroke-linejoin=\\\"round\\\"><rect x=\\\"4\\\" y=\\\"11\\\" width=\\\"16\\\" height=\\\"10\\\" rx=\\\"2\\\"/><path d=\\\"M8 11V7a4 4 0 0 1 8 0v4\\\"/></svg>Bank details are sent securely</div>\"}}"
+              }
+            ],
+            "operations": [
+              {
+                "name": "LIST_VALUE_JOIN"
+              }
+            ],
+            "skipIf": "{{store.waverliteRes.isFetchFailed}}"
+          },
+          {
+            "key": "pspConfigID",
+            "skipIf": "{{store.waverliteRes.isFetchFailed}}",
+            "mappings": [
+              {
+                "value": "waverlite_banktransfer_institutions_"
+              },
+              {
+                "value": "{{payout.client.country}}",
+                "operations": [
+                  {
+                    "name": "STRING_TO_UPPERCASE"
+                  },
+                  {
+                    "name": "CONVERT_COUNTRYCODE_ALPHA2_TO_ALPHA3"
+                  }
+                ]
+              }
+            ],
+            "operations": [
+              {
+                "name": "LIST_VALUE_JOIN"
+              }
+            ]
+          },
+          {
+            "key": "pspConfigData",
+            "skipIf": "{{store.waverliteRes.isFetchFailed}}",
+            "value": "{{store.waverliteRes.bankOptions}}"
+          },
+          {
+            "key": "pspConfigDataExpiryInMinutes",
+            "skipIf": "{{store.waverliteRes.isFetchFailed}}",
+            "value": "43200"
+          }
+        ],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      }
+    }
+  }
+]
