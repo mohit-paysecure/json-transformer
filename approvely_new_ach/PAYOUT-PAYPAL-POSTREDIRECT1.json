@@ -5,12 +5,9 @@
       "url": {
         "mappings": [
           {
-            "value": "https://api-sandbox.coinflow.cash/api/merchant/withdraws/",
+            "_comment": "Asks Coinflow for the withdrawer's KYC, as PAYOUT-ACH-SAME-DAY-POSTREDIRECT2 does. Our customer record is not used for this: GET_OR_CREATE_CUSTOMER can load a different customer than the one CommonPayout writes kycStatus to.",
+            "value": "https://api-sandbox.coinflow.cash/api/withdraw",
             "required": true
-          },
-          {
-            "value": "{{bankTransaction.paymentTransId}}",
-            "_comment": "required removed on purpose. A payout held at KYC never reached the payment API, so it has no paymentTransId -- and the bankTransaction context is snapshotted in createPayload, BEFORE transEnquiry backfills it. required:true made transformRequestUrl throw out of createRequest, killing the inquiry before resumePayoutAfterKyc could ever be read. Without it the child is simply dropped and the URL degrades to the list endpoint."
           }
         ],
         "operations": [
@@ -39,6 +36,11 @@
                 }
               }
             ]
+          },
+          {
+            "key": "x-coinflow-auth-user-id",
+            "value": "{{store.approvelyPaypalInquiry.resolvedUserId}}",
+            "required": true
           }
         ],
         "operations": [
@@ -47,16 +49,6 @@
           }
         ]
       },
-      "body": {
-        "mappings": [],
-        "operations": [
-          {
-            "name": "KEY_VALUE_LIST_TO_OBJECT"
-          }
-        ]
-      }
-    },
-    "responseMapping": {
       "body": {
         "mappings": [
           {
@@ -71,11 +63,50 @@
             ]
           },
           {
+            "key": "resolvedUserId",
+            "hidden": true,
+            "storeIn": "approvelyPaypalInquiry",
+            "mappings": [
+              {
+                "value": "{{payout.extraParam.merchantCustomerId}}"
+              },
+              {
+                "value": "{{payout.extraParam.lineprosCustomerId}}"
+              },
+              {
+                "value": "{{store.approvelyPaypalInquiry.customerContext.customer.customerId}}"
+              },
+              {
+                "value": "{{payout.extraParam.approvelyVenmoUserId}}"
+              },
+              {
+                "value": "{{payout.client.email}}"
+              }
+            ],
+            "operations": [
+              {
+                "name": "GET_FIRST_NON_EMPTY_STRING"
+              }
+            ],
+            "required": true
+          }
+        ],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      }
+    },
+    "responseMapping": {
+      "body": {
+        "mappings": [
+          {
             "key": "isCustomerKycApproved",
             "storeIn": "approvelyPaypalInquiry",
             "mappings": [
               {
-                "value": "{{store.approvelyPaypalInquiry.customerContext.customer.customerKycStatus}}"
+                "value": "{{pspResponse0.withdrawer.verification.status}}"
               },
               {
                 "value": "none"
@@ -306,9 +337,8 @@
             ]
           },
           {
-            "_comment": "Skipped while the payout is held for KYC. Such a payout was never submitted, so there is no withdrawal to read and this mapping would otherwise resolve to payment_failed and kill a payout whose customer simply has not opened the KYC link yet. Omitting the key leaves lastAction null in executeWebhook, which records lastStatus and returns without touching the payout status. The held-and-approved case never gets here -- resumePayoutAfterKyc returns first.",
+            "_comment": "Not skipped while held: on the post-redirect path updateCustomerVerificationRes turns a missing status into payment_failed before resumePayoutAfterKyc runs. A held payout has no withdrawal, so this falls through to payout_in_process and the payout stays held unless it is resumed.",
             "key": "status",
-            "skipIf": "{{store.approvelyPaypalInquiry.isPayoutHoldForKyc}}",
             "mappings": [
               {
                 "value": "{{pspResponse0.withdrawal.status}}",
@@ -405,7 +435,6 @@
           {
             "key": "message",
             "value": "processing transaction after kyc"
-
           },
           {
             "key": "pspTransactionId",

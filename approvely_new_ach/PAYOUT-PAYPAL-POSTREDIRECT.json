@@ -407,80 +407,16 @@
                 "required": true
               },
               {
-                "value": "/cashier/kycstatus?merchantId="
-              },
-              {
-                "value": "{{payout.merchant_id}}"
-              },
-              {
-                "value": "&payoutId="
-              },
-              {
-                "value": "{{payout.payoutId}}"
-              },
-              {
-                "value": "&kycId="
-              },
-              {
-                "value": "kyc456"
-              },
-              {
-                "value": "&status="
-              },
-              {
-                "value": "{{pspResponse0.withdrawer.verification.status}}",
-                "operations": [
-                  {
-                    "name": "VALUE_MAPPER",
-                    "params": {
-                      "mappings": [
-                        {
-                          "from": "approved",
-                          "to": "success"
-                        },
-                        {
-                          "from": "APPROVED",
-                          "to": "success"
-                        },
-                        {
-                          "from": "pending",
-                          "to": "pending"
-                        },
-                        {
-                          "from": "PENDING",
-                          "to": "pending"
-                        },
-                        {
-                          "from": "rejected",
-                          "to": "failed"
-                        },
-                        {
-                          "from": "reject",
-                          "to": "failed"
-                        },
-                        {
-                          "from": "REJECTED",
-                          "to": "failed"
-                        },
-                        {
-                          "from": "REJECT",
-                          "to": "failed"
-                        }
-                      ],
-                      "defaultValue": "pending"
-                    }
-                  }
-                ]
-              },
-              {
-                "value": "&autoclosetab=true"
+                "value": "/custRedirect/auto-close?seconds=5",
+                "required": true
               }
             ],
             "operations": [
               {
                 "name": "LIST_VALUE_JOIN"
               }
-            ]
+            ],
+            "required": true
           }
         ],
         "operations": [
@@ -855,80 +791,16 @@
                 "required": true
               },
               {
-                "value": "/cashier/kycstatus?merchantId="
-              },
-              {
-                "value": "{{payout.merchant_id}}"
-              },
-              {
-                "value": "&payoutId="
-              },
-              {
-                "value": "{{payout.payoutId}}"
-              },
-              {
-                "value": "&kycId="
-              },
-              {
-                "value": "kyc456"
-              },
-              {
-                "value": "&status="
-              },
-              {
-                "value": "{{pspResponse0.withdrawer.verification.status}}",
-                "operations": [
-                  {
-                    "name": "VALUE_MAPPER",
-                    "params": {
-                      "mappings": [
-                        {
-                          "from": "approved",
-                          "to": "success"
-                        },
-                        {
-                          "from": "APPROVED",
-                          "to": "success"
-                        },
-                        {
-                          "from": "pending",
-                          "to": "pending"
-                        },
-                        {
-                          "from": "PENDING",
-                          "to": "pending"
-                        },
-                        {
-                          "from": "rejected",
-                          "to": "failed"
-                        },
-                        {
-                          "from": "reject",
-                          "to": "failed"
-                        },
-                        {
-                          "from": "REJECTED",
-                          "to": "failed"
-                        },
-                        {
-                          "from": "REJECT",
-                          "to": "failed"
-                        }
-                      ],
-                      "defaultValue": "pending"
-                    }
-                  }
-                ]
-              },
-              {
-                "value": "&autoclosetab=true"
+                "value": "/custRedirect/auto-close?seconds=5",
+                "required": true
               }
             ],
             "operations": [
               {
                 "name": "LIST_VALUE_JOIN"
               }
-            ]
+            ],
+            "required": true
           }
         ],
         "operations": [
@@ -1286,80 +1158,16 @@
                 "required": true
               },
               {
-                "value": "/cashier/kycstatus?merchantId="
-              },
-              {
-                "value": "{{payout.merchant_id}}"
-              },
-              {
-                "value": "&payoutId="
-              },
-              {
-                "value": "{{payout.payoutId}}"
-              },
-              {
-                "value": "&kycId="
-              },
-              {
-                "value": "kyc456"
-              },
-              {
-                "value": "&status="
-              },
-              {
-                "value": "{{pspResponse0.withdrawer.verification.status}}",
-                "operations": [
-                  {
-                    "name": "VALUE_MAPPER",
-                    "params": {
-                      "mappings": [
-                        {
-                          "from": "approved",
-                          "to": "success"
-                        },
-                        {
-                          "from": "APPROVED",
-                          "to": "success"
-                        },
-                        {
-                          "from": "pending",
-                          "to": "pending"
-                        },
-                        {
-                          "from": "PENDING",
-                          "to": "pending"
-                        },
-                        {
-                          "from": "rejected",
-                          "to": "failed"
-                        },
-                        {
-                          "from": "reject",
-                          "to": "failed"
-                        },
-                        {
-                          "from": "REJECTED",
-                          "to": "failed"
-                        },
-                        {
-                          "from": "REJECT",
-                          "to": "failed"
-                        }
-                      ],
-                      "defaultValue": "pending"
-                    }
-                  }
-                ]
-              },
-              {
-                "value": "&autoclosetab=true"
+                "value": "/custRedirect/auto-close?seconds=5",
+                "required": true
               }
             ],
             "operations": [
               {
                 "name": "LIST_VALUE_JOIN"
               }
-            ]
+            ],
+            "required": true
           }
         ],
         "operations": [
