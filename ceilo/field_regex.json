@@ -1,0 +1,7 @@
+{
+  "stateCode": "^(?:AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)(?![\\s\\S])",
+  "zip_code": "^[0-9]{5}-?[0-9]{3}$",
+  "city": "^.{1,50}$",
+  "street_address": "^(?=.*\\S)[^\\r\\n]{1,255}(?![\\s\\S])",
+  "full_name": "^(?=.*\\S)[^\\r\\n]{1,255}(?![\\s\\S])"
+}
