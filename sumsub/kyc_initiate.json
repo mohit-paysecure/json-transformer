@@ -699,6 +699,9 @@
          },
          {
           "value": "{{customer.email}}"
+         },
+         {
+          "value": ""
          }
         ],
         "operations": [
@@ -715,6 +718,9 @@
          },
          {
           "value": "{{customer.phone}}"
+         },
+         {
+          "value": ""
          }
         ],
         "operations": [

@@ -1,0 +1,238 @@
+[
+ {
+  "requestMapping": {
+   "method": "POST",
+   "url": {
+    "mappings": [
+     {
+      "value": "{{kycProvider.baseUrl}}"
+     },
+     {
+      "value": "/resources/accessTokens/shareToken"
+     }
+    ],
+    "operations": [
+     {
+      "name": "LIST_VALUE_JOIN"
+     }
+    ]
+   },
+   "headers": {
+    "mappings": [
+     {
+      "key": "Content-Type",
+      "value": "application/json",
+      "required": true
+     },
+     {
+      "key": "X-App-Token",
+      "required": true,
+      "value": "{{kycProvider.authKey}}",
+      "operations": [
+       {
+        "name": "SPLIT_STRING",
+        "params": {
+         "delimiter": "##"
+        }
+       },
+       {
+        "name": "GET_ELEMENT_AT_INDEX",
+        "params": {
+         "index": 0
+        }
+       }
+      ]
+     },
+     {
+      "key": "X-App-Access-Ts",
+      "value": "{{kycSign.epochSeconds}}",
+      "required": true
+     },
+     {
+      "key": "X-App-Access-Sig",
+      "required": true,
+      "mappings": [
+       {
+        "key": "input",
+        "mappings": [
+         {
+          "value": "{{kycSign.epochSeconds}}"
+         },
+         {
+          "value": "{{kycSign.method}}"
+         },
+         {
+          "value": "{{kycSign.pathWithQuery}}"
+         },
+         {
+          "value": "{{kycSign.body}}"
+         }
+        ],
+        "operations": [
+         {
+          "name": "LIST_VALUE_JOIN"
+         }
+        ]
+       },
+       {
+        "key": "secretKey",
+        "value": "{{kycProvider.authKey}}",
+        "operations": [
+         {
+          "name": "SPLIT_STRING",
+          "params": {
+           "delimiter": "##"
+          }
+         },
+         {
+          "name": "GET_ELEMENT_AT_INDEX",
+          "params": {
+           "index": 1
+          }
+         }
+        ]
+       }
+      ],
+      "operations": [
+       {
+        "name": "KEY_VALUE_LIST_TO_OBJECT"
+       },
+       {
+        "name": "COMPUTE_HMAC_SHA",
+        "params": {
+         "algorithm": "HmacSHA256",
+         "outputFormat": "HEX"
+        }
+       }
+      ]
+     }
+    ],
+    "operations": [
+     {
+      "name": "KEY_VALUE_LIST_TO_OBJECT"
+     }
+    ]
+   },
+   "body": {
+    "mappings": [
+     {
+      "key": "applicantId",
+      "value": "{{kyc.providerReferenceId}}",
+      "required": true
+     },
+     {
+      "key": "forClientId",
+      "value": "{{kycProvider.authKey}}",
+      "required": true,
+      "operations": [
+       {
+        "name": "SPLIT_STRING",
+        "params": {
+         "delimiter": "##"
+        }
+       },
+       {
+        "name": "GET_ELEMENT_AT_INDEX",
+        "params": {
+         "index": 4
+        }
+       }
+      ]
+     },
+     {
+      "key": "ttlInSecs",
+      "operations": [
+       {
+        "name": "STRING_TO_INTEGER"
+       }
+      ],
+      "value": "600"
+     }
+    ],
+    "operations": [
+     {
+      "name": "KEY_VALUE_LIST_TO_OBJECT"
+     }
+    ]
+   }
+  },
+  "responseMapping": {
+   "body": {
+    "mappings": [
+     {
+      "key": "code",
+      "value": "{{pspResponse0.token}}",
+      "operations": [
+       {
+        "name": "CHECK_IF_NULL"
+       },
+       {
+        "name": "VALUE_MAPPER",
+        "params": {
+         "mappings": [
+          {
+           "from": false,
+           "to": "success"
+          }
+         ],
+         "defaultValue": "fail"
+        }
+       }
+      ]
+     },
+     {
+      "key": "token",
+      "mappings": [
+       {
+        "value": "{{pspResponse0.token}}"
+       },
+       {
+        "value": ""
+       }
+      ],
+      "operations": [
+       {
+        "name": "GET_FIRST_NON_EMPTY_STRING"
+       }
+      ]
+     },
+     {
+      "key": "vendor",
+      "value": "sumsub"
+     },
+     {
+      "key": "message",
+      "mappings": [
+       {
+        "value": "{{pspResponse0.description}}"
+       },
+       {
+        "value": "{{pspResponse0.errorName}}"
+       },
+       {
+        "value": "{{kycHttp0.statusCode}}"
+       },
+       {
+        "value": ""
+       }
+      ],
+      "operations": [
+       {
+        "name": "GET_FIRST_NON_EMPTY_STRING"
+       }
+      ]
+     },
+     {
+      "key": "terminal",
+      "value": "true"
+     }
+    ],
+    "operations": [
+     {
+      "name": "KEY_VALUE_LIST_TO_OBJECT"
+     }
+    ]
+   }
+  }
+ }
+]

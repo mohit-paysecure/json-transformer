@@ -11,8 +11,17 @@ the record).
 | `kyc_initiate.json` | `KYC-INITIATE` (4 steps) |
 | `kyc_inquiry.json` | `KYC-INQUIRY` |
 | `kyc_webhook.json` | `KYC-WEBHOOK` |
+| `kyc_generate_token.json` | `KYC-GENERATE-TOKEN` (`kyc_generate_token_mock.json` for sandbox without Sumsub) |
 
-All three parse cleanly into `List<ConfigJson>` — verified with the same ObjectMapper
+`KYC-GENERATE-TOKEN` is the provider-neutral token flow. For Sumsub it mints a share token for another Sumsub
+client (`POST /resources/accessTokens/shareToken`). It is run by `KycTokenService`, which payout configs reach through the `generateKycToken` request
+marker (see `approvely_sumsub_venmo/README.md`). Inputs: `{{kyc.providerReferenceId}}` (applicantId) and
+auth-key index 4 (sent as `forClientId`). `ttlInSecs` is fixed at 600 in the config. Outputs `token`, `vendor`
+and, on failure, `code=fail` with Sumsub's `description`. It never moves the record. The app token needs the
+**Share applicants data** permission, and the recipient must be a paired partner (Sumsub error 10501
+otherwise).
+
+The first three parse cleanly into `List<ConfigJson>` — verified with the same ObjectMapper
 `KycProviderResolver` uses, so every operation name resolves.
 
 ## Auth key layout
@@ -26,9 +35,11 @@ All three parse cleanly into `List<ConfigJson>` — verified with the same Objec
 | 1 | Secret Key — signs S2S requests |
 | 2 | Webhook secret — verifies `x-payload-digest` |
 | 3 | Verification level name (e.g. `basic-kyc-level`) |
+| 4 | Share-token recipient: the receiving company's client id in Sumsub (Coinflow's), sent as `forClientId` by `KYC-GENERATE-TOKEN` |
 
 **Indexes 2 and 3 do not exist yet** — the webhook secret and the level must be created in Cockpit
 first. Until then `KYC-WEBHOOK` cannot verify a signature and `KYC-INITIATE` cannot name a level.
+Index 4 is read by position, so 2 and 3 must be present (even as placeholders) before it.
 
 ## Signing
 
@@ -89,7 +100,7 @@ VALUES ('sumsub', 'org.pgs.service.payment.commongateway.Main', 1,
 
 INSERT INTO payment_bank_mid (pp_id, mid, mid_desc, mid_auth_key)
 VALUES (<payment_bank.id>, 'sumsub-sbx', 'Sumsub sandbox',
-        '<appToken>##<secretKey>##<webhookSecret>##<levelName>');
+        '<appToken>##<secretKey>##<webhookSecret>##<levelName>##<shareTokenRecipientClientId>');
 
 -- one row per file
 INSERT INTO transformation_config (payment_bank_id, payment_flow, config_json)
@@ -121,3 +132,14 @@ across every PSP config in this repo — check `rapyd/txn_inquiry_payin.json` fo
    signed S2S call. A subject who idles past `ttlInSecs=1800` must re-enter through `/kyc/verify`.
 6. Open questions from the checklist: webhook retry schedule, egress IPs, default token TTL, per-account
    rate limits.
+
+## Provider review (dashboard)
+
+`KYC-INQUIRY` and `KYC-WEBHOOK` also emit a `providerReview` object: Sumsub's review in its own words. It is
+stored on `kyc_record.providerReview` exactly as mapped, and the dashboard KYC detail screen shows every key
+in it. No key is required, and Java never reads them, so a new provider maps whatever it has.
+
+Sumsub's object holds `answer`, `rejectType`, `labels`, `customerComment`, `internalComment`, `reviewStatus`,
+`reviewedAt`, `attempt` and `level`, taken from `reviewResult.*`, `reviewStatus`, `reviewDate`, `attemptCnt` and
+`levelName`. The webhook has no `reviewedAt` or `attempt`. A step whose object comes out empty leaves the stored
+review untouched.

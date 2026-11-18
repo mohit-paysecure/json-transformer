@@ -171,6 +171,28 @@
       "value": "{{store.sumsub.gatedStatus}}"
      },
      {
+      "key": "providerReset",
+      "value": "{{webhookRequest.type}}",
+      "operations": [
+       {
+        "name": "VALUE_MAPPER",
+        "params": {
+         "mappings": [
+          {
+           "from": "applicantReset",
+           "to": "true"
+          },
+          {
+           "from": "applicantStepsReset",
+           "to": "true"
+          }
+         ],
+         "defaultValue": ""
+        }
+       }
+      ]
+     },
+     {
       "key": "decisionReasons",
       "value": "{{webhookRequest.reviewResult.rejectLabels}}",
       "operations": [
@@ -222,6 +244,44 @@
          "algorithm": "HmacSHA256",
          "outputFormat": "HEX"
         }
+       }
+      ]
+     },
+     {
+      "key": "providerReview",
+      "mappings": [
+       {
+        "key": "answer",
+        "value": "{{webhookRequest.reviewResult.reviewAnswer}}"
+       },
+       {
+        "key": "rejectType",
+        "value": "{{webhookRequest.reviewResult.reviewRejectType}}"
+       },
+       {
+        "key": "labels",
+        "value": "{{webhookRequest.reviewResult.rejectLabels}}"
+       },
+       {
+        "key": "customerComment",
+        "value": "{{webhookRequest.reviewResult.moderationComment}}"
+       },
+       {
+        "key": "internalComment",
+        "value": "{{webhookRequest.reviewResult.clientComment}}"
+       },
+       {
+        "key": "reviewStatus",
+        "value": "{{webhookRequest.reviewStatus}}"
+       },
+       {
+        "key": "level",
+        "value": "{{webhookRequest.levelName}}"
+       }
+      ],
+      "operations": [
+       {
+        "name": "KEY_VALUE_LIST_TO_OBJECT"
        }
       ]
      }

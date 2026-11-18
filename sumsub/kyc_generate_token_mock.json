@@ -1,0 +1,68 @@
+[
+ {
+  "requestMapping": {
+   "method": "POST",
+   "url": {
+    "mappings": [
+     {
+      "value": "about:blank"
+     }
+    ]
+   },
+   "body": {
+    "mappings": [
+     {
+      "key": "skipPspCall",
+      "value": "true",
+      "required": true
+     }
+    ],
+    "operations": [
+     {
+      "name": "KEY_VALUE_LIST_TO_OBJECT"
+     }
+    ]
+   }
+  },
+  "responseMapping": {
+   "body": {
+    "mappings": [
+     {
+      "key": "code",
+      "value": "success"
+     },
+     {
+      "key": "token",
+      "mappings": [
+       {
+        "value": "_mock_share_token_"
+       },
+       {
+        "value": "{{kyc.providerReferenceId}}"
+       }
+      ],
+      "operations": [
+       {
+        "name": "LIST_VALUE_JOIN"
+       }
+      ],
+      "required": true
+     },
+     {
+      "key": "vendor",
+      "value": "sumsub"
+     },
+     {
+      "key": "terminal",
+      "value": "true"
+     }
+    ],
+    "operations": [
+     {
+      "name": "KEY_VALUE_LIST_TO_OBJECT"
+     }
+    ]
+   }
+  }
+ }
+]

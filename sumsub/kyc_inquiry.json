@@ -273,8 +273,89 @@
       ]
      },
      {
+      "key": "providerReset",
+      "value": "{{pspResponse0.reviewStatus}}",
+      "operations": [
+       {
+        "name": "VALUE_MAPPER",
+        "params": {
+         "mappings": [
+          {
+           "from": "init",
+           "to": "true"
+          }
+         ],
+         "defaultValue": ""
+        }
+       }
+      ]
+     },
+     {
+      "key": "message",
+      "value": "{{pspResponse0.reviewStatus}}",
+      "operations": [
+       {
+        "name": "VALUE_MAPPER",
+        "params": {
+         "mappings": [
+          {
+           "from": "init",
+           "to": "Provider requested documents"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
       "key": "decisionReasons",
       "value": "{{pspResponse0.reviewResult.rejectLabels}}"
+     },
+     {
+      "key": "providerReview",
+      "mappings": [
+       {
+        "key": "answer",
+        "value": "{{pspResponse0.reviewResult.reviewAnswer}}"
+       },
+       {
+        "key": "rejectType",
+        "value": "{{pspResponse0.reviewResult.reviewRejectType}}"
+       },
+       {
+        "key": "labels",
+        "value": "{{pspResponse0.reviewResult.rejectLabels}}"
+       },
+       {
+        "key": "customerComment",
+        "value": "{{pspResponse0.reviewResult.moderationComment}}"
+       },
+       {
+        "key": "internalComment",
+        "value": "{{pspResponse0.reviewResult.clientComment}}"
+       },
+       {
+        "key": "reviewStatus",
+        "value": "{{pspResponse0.reviewStatus}}"
+       },
+       {
+        "key": "reviewedAt",
+        "value": "{{pspResponse0.reviewDate}}"
+       },
+       {
+        "key": "attempt",
+        "value": "{{pspResponse0.attemptCnt}}"
+       },
+       {
+        "key": "level",
+        "value": "{{pspResponse0.levelName}}"
+       }
+      ],
+      "operations": [
+       {
+        "name": "KEY_VALUE_LIST_TO_OBJECT"
+       }
+      ]
      }
     ],
     "operations": [
