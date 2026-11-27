@@ -1853,6 +1853,14 @@
                   { "value": "" }
                 ],
                 "operations": [ { "name": "GET_FIRST_NON_EMPTY_STRING" } ]
+              },
+              {
+                "key": "transaction_expiry",
+                "mappings": [
+                  { "value": "{{pspResponse4.metadata.valid_until}}" },
+                  { "value": "" }
+                ],
+                "operations": [ { "name": "GET_FIRST_NON_EMPTY_STRING" } ]
               }
             ],
             "operations": [ { "name": "KEY_VALUE_LIST_TO_OBJECT" } ]
