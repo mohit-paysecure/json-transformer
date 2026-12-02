@@ -1,0 +1,295 @@
+[
+  {
+    "requestMapping": {
+      "method": "POST",
+      "url": {
+        "value": ""
+      },
+      "headers": {
+        "mappings": [],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      },
+      "body": {
+        "mappings": [
+          {
+            "key": "txnContext",
+            "mappings": [
+              {
+                "key": "id",
+                "value": "{{webhookRequest.content.id}}"
+              },
+              {
+                "key": "idType",
+                "value": "pspTransactionId"
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              },
+              {
+                "name": "GET_TRANSACTION_CONTEXT_BY_ID"
+              }
+            ],
+            "storeIn": "ctx",
+            "hidden": true
+          },
+          {
+            "key": "payoutMissing",
+            "value": "{{store.ctx.txnContext.payout.payoutId}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_NULL"
+              }
+            ],
+            "storeIn": "flow",
+            "hidden": true
+          },
+          {
+            "key": "purchaseMissing",
+            "value": "{{store.ctx.txnContext.purchase.purchaseId}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_NULL"
+              }
+            ],
+            "storeIn": "flow",
+            "hidden": true
+          },
+          {
+            "key": "pspTransactionId",
+            "value": "{{webhookRequest.content.id}}"
+          },
+          {
+            "key": "purchaseId",
+            "value": "{{webhookRequest.content.external_id}}",
+            "required": true
+          },
+          {
+            "key": "status",
+            "value": "{{webhookRequest.content.status.state}}",
+            "skipIf": "{{store.flow.payoutMissing}}",
+            "operations": [
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": "completed",
+                      "to": "paid"
+                    },
+                    {
+                      "from": "processing",
+                      "to": "payout_in_process"
+                    },
+                    {
+                      "from": "initiated",
+                      "to": "payout_in_process"
+                    },
+                    {
+                      "from": "rejected",
+                      "to": "payment_failed"
+                    },
+                    {
+                      "from": "failed",
+                      "to": "payment_failed"
+                    },
+                    {
+                      "from": "canceled",
+                      "to": "payment_failed"
+                    }
+                  ],
+                  "defaultValue": "payout_in_process"
+                }
+              }
+            ]
+          },
+          {
+            "key": "status",
+            "skipIf": "{{store.flow.purchaseMissing}}",
+            "operations": [
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": "completed",
+                      "to": "paid"
+                    },
+                    {
+                      "from": "processing",
+                      "to": "payment_in_process"
+                    },
+                    {
+                      "from": "initiated",
+                      "to": "payment_in_process"
+                    },
+                    {
+                      "from": "rejected",
+                      "to": "payment_failed"
+                    },
+                    {
+                      "from": "failed",
+                      "to": "payment_failed"
+                    },
+                    {
+                      "from": "canceled",
+                      "to": "payment_failed"
+                    }
+                  ],
+                  "defaultValue": "payment_in_process"
+                }
+              }
+            ],
+            "value": "{{webhookRequest.content.status.state}}"
+          },
+          {
+            "key": "isNotFailState",
+            "operations": [
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": "rejected",
+                      "to": "false"
+                    },
+                    {
+                      "from": "failed",
+                      "to": "false"
+                    },
+                    {
+                      "from": "canceled",
+                      "to": "false"
+                    }
+                  ],
+                  "defaultValue": "true"
+                }
+              }
+            ],
+            "storeIn": "flow",
+            "hidden": true,
+            "value": "{{webhookRequest.content.status.state}}"
+          },
+          {
+            "key": "failDescription",
+            "value": "{{webhookRequest.content.status.description}}",
+            "skipIf": "{{store.flow.isNotFailState}}",
+            "storeIn": "flow",
+            "hidden": true
+          },
+          {
+            "key": "failState",
+            "value": "{{webhookRequest.content.status.state}}",
+            "skipIf": "{{store.flow.isNotFailState}}",
+            "storeIn": "flow",
+            "hidden": true
+          },
+          {
+            "key": "message",
+            "mappings": [
+              {
+                "value": "{{store.flow.failDescription}}"
+              },
+              {
+                "value": "{{store.flow.failState}}"
+              },
+              {
+                "value": ""
+              }
+            ],
+            "operations": [
+              {
+                "name": "GET_FIRST_NON_EMPTY_STRING"
+              }
+            ]
+          },
+          {
+            "key": "sigInput",
+            "mappings": [
+              {
+                "value": "{{webhookRequestHeader.event-timestamp}}"
+              },
+              {
+                "value": "."
+              },
+              {
+                "value": "{{webhookRequestHeader.x-raw-body}}"
+              }
+            ],
+            "operations": [
+              {
+                "name": "LIST_VALUE_JOIN"
+              }
+            ],
+            "storeIn": "sigData",
+            "hidden": true
+          },
+          {
+            "key": "generatedSignature",
+            "mappings": [
+              {
+                "key": "input",
+                "value": "{{store.sigData.sigInput}}"
+              },
+              {
+                "key": "secretKey",
+                "mappings": [
+                  {
+                    "value": "{{store.ctx.txnContext.bankTransaction.bankName}}"
+                  },
+                  {
+                    "value": "_"
+                  },
+                  {
+                    "value": "{{store.ctx.txnContext.bankTransaction.midName}}"
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "LIST_VALUE_JOIN"
+                  }
+                ]
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              },
+              {
+                "name": "COMPUTE_HMAC_SHA",
+                "params": {
+                  "algorithm": "HmacSHA256",
+                  "outputFormat": "HEX"
+                }
+              }
+            ]
+          },
+          {
+            "key": "receivedSignature",
+            "value": "{{webhookRequestHeader.event-signature}}"
+          }
+        ],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      }
+    },
+    "responseMapping": {
+      "body": {
+        "mappings": [],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      }
+    }
+  }
+]

@@ -1,0 +1,1696 @@
+[
+  {
+    "requestMapping": {
+      "method": "POST",
+      "url": {
+        "mappings": [
+          {
+            "value": "https://api.cobre.co/v1/auth"
+          }
+        ],
+        "operations": [
+          {
+            "name": "LIST_VALUE_JOIN"
+          }
+        ]
+      },
+      "headers": {
+        "mappings": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "required": true
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      },
+      "body": {
+        "mappings": [
+          {
+            "key": "user_id",
+            "value": "{{bankTransaction.usedAuthKey}}",
+            "operations": [
+              {
+                "name": "SPLIT_STRING",
+                "params": {
+                  "delimiter": "##"
+                }
+              },
+              {
+                "name": "GET_ELEMENT_AT_INDEX",
+                "params": {
+                  "index": 0
+                }
+              }
+            ],
+            "required": true
+          },
+          {
+            "key": "secret",
+            "value": "{{bankTransaction.usedAuthKey}}",
+            "operations": [
+              {
+                "name": "SPLIT_STRING",
+                "params": {
+                  "delimiter": "##"
+                }
+              },
+              {
+                "name": "GET_ELEMENT_AT_INDEX",
+                "params": {
+                  "index": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        ],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      }
+    },
+    "responseMapping": {
+      "body": {
+        "mappings": [
+          {
+            "key": "code",
+            "value": "{{pspResponse0.access_token}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_NULL"
+              },
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": false,
+                      "to": "success"
+                    }
+                  ],
+                  "defaultValue": "fail"
+                }
+              }
+            ]
+          },
+          {
+            "key": "status",
+            "value": "{{pspResponse0.access_token}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_NULL"
+              },
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": false,
+                      "to": "payment_in_process"
+                    }
+                  ],
+                  "defaultValue": "payment_failed"
+                }
+              }
+            ]
+          },
+          {
+            "key": "message",
+            "value": "{{pspResponse0.error_description}}"
+          },
+          {
+            "key": "pspTransactionId",
+            "value": "{{bankTransaction.paymentTransId}}"
+          },
+          {
+            "key": "tempObject",
+            "mappings": [
+              {
+                "key": "authToken",
+                "mappings": [
+                  {
+                    "value": "Bearer "
+                  },
+                  {
+                    "value": "{{pspResponse0.access_token}}"
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "LIST_VALUE_JOIN"
+                  }
+                ]
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              }
+            ]
+          },
+          {
+            "key": "pspConfigID",
+            "mappings": [
+              {
+                "value": "{{bankTransaction.bankName}}"
+              },
+              {
+                "value": "_"
+              },
+              {
+                "value": "{{bankTransaction.midName}}"
+              }
+            ],
+            "operations": [
+              {
+                "name": "LIST_VALUE_JOIN"
+              }
+            ]
+          },
+          {
+            "key": "acctConfig",
+            "mappings": [
+              {
+                "key": "id",
+                "mappings": [
+                  {
+                    "value": "{{bankTransaction.bankName}}"
+                  },
+                  {
+                    "value": "_"
+                  },
+                  {
+                    "value": "{{bankTransaction.midName}}"
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "LIST_VALUE_JOIN"
+                  }
+                ]
+              },
+              {
+                "key": "idType",
+                "value": "pspConfigId"
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              },
+              {
+                "name": "GET_TRANSACTION_CONTEXT_BY_ID"
+              }
+            ],
+            "storeIn": "acctCfg",
+            "hidden": true
+          },
+          {
+            "key": "skipPspCount",
+            "value": "{{store.acctCfg.acctConfig.pspConfig.value}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_NULL"
+              },
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": false,
+                      "to": 1
+                    }
+                  ],
+                  "defaultValue": 0
+                }
+              }
+            ]
+          }
+        ],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "requestMapping": {
+      "method": "POST",
+      "url": {
+        "mappings": [
+          {
+            "value": "https://api.cobre.co/v1/subscriptions"
+          }
+        ],
+        "operations": [
+          {
+            "name": "LIST_VALUE_JOIN"
+          }
+        ]
+      },
+      "headers": {
+        "mappings": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "required": true
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "{{bankTransaction.tempObject.authToken}}",
+            "required": true
+          }
+        ],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      },
+      "body": {
+        "mappings": [
+          {
+            "key": "url",
+            "mappings": [
+              {
+                "value": "{{extraParams.baseUrl}}",
+                "required": true
+              },
+              {
+                "value": "/webhook/"
+              },
+              {
+                "value": "{{purchase.bankname}}"
+              },
+              {
+                "value": "/"
+              }
+            ],
+            "operations": [
+              {
+                "name": "LIST_VALUE_JOIN"
+              }
+            ],
+            "required": true
+          },
+          {
+            "key": "description",
+            "mappings": [
+              {
+                "value": "{{bankTransaction.bankName}}"
+              },
+              {
+                "value": "_"
+              },
+              {
+                "value": "{{bankTransaction.midName}}"
+              },
+              {
+                "value": "_webhook"
+              }
+            ],
+            "operations": [
+              {
+                "name": "LIST_VALUE_JOIN"
+              }
+            ]
+          },
+          {
+            "key": "events",
+            "mappings": [
+              {
+                "value": "money_movements.status.initiated"
+              },
+              {
+                "value": "money_movements.status.processing"
+              },
+              {
+                "value": "money_movements.status.completed"
+              },
+              {
+                "value": "money_movements.status.failed"
+              },
+              {
+                "value": "money_movements.status.rejected"
+              }
+            ],
+            "operations": [
+              {
+                "name": "MAP_LIST_TO_VALUE_LIST"
+              }
+            ]
+          },
+          {
+            "key": "event_signature_key",
+            "mappings": [
+              {
+                "value": "{{bankTransaction.bankName}}"
+              },
+              {
+                "value": "_"
+              },
+              {
+                "value": "{{bankTransaction.midName}}"
+              }
+            ],
+            "operations": [
+              {
+                "name": "LIST_VALUE_JOIN"
+              }
+            ],
+            "required": true
+          }
+        ],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      }
+    },
+    "responseMapping": {
+      "body": {
+        "mappings": [
+          {
+            "key": "code",
+            "value": "{{pspResponse1.id}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_NULL"
+              },
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": false,
+                      "to": "success"
+                    }
+                  ],
+                  "defaultValue": "fail"
+                }
+              }
+            ]
+          },
+          {
+            "key": "status",
+            "value": "{{pspResponse1.id}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_NULL"
+              },
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": false,
+                      "to": "payment_in_process"
+                    }
+                  ],
+                  "defaultValue": "payment_failed"
+                }
+              }
+            ]
+          },
+          {
+            "key": "message",
+            "value": "{{pspResponse1.message}}"
+          },
+          {
+            "key": "pspTransactionId",
+            "value": "{{bankTransaction.paymentTransId}}"
+          },
+          {
+            "key": "pspConfigID",
+            "mappings": [
+              {
+                "value": "{{bankTransaction.bankName}}"
+              },
+              {
+                "value": "_"
+              },
+              {
+                "value": "{{bankTransaction.midName}}"
+              }
+            ],
+            "operations": [
+              {
+                "name": "LIST_VALUE_JOIN"
+              }
+            ]
+          },
+          {
+            "key": "pspConfigData",
+            "value": "{{pspResponse1.id}}"
+          }
+        ],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "requestMapping": {
+      "method": "POST",
+      "url": {
+        "mappings": [
+          {
+            "value": "https://api.cobre.co/v1/counterparties"
+          }
+        ],
+        "operations": [
+          {
+            "name": "LIST_VALUE_JOIN"
+          }
+        ]
+      },
+      "headers": {
+        "mappings": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "required": true
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "{{bankTransaction.tempObject.authToken}}",
+            "required": true
+          }
+        ],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      },
+      "body": {
+        "mappings": [
+          {
+            "key": "geo",
+            "value": "col"
+          },
+          {
+            "key": "type",
+            "value": "r2p_breb"
+          },
+          {
+            "key": "alias",
+            "value": "{{purchase.purchaseId}}"
+          },
+          {
+            "key": "metadata",
+            "mappings": [
+              {
+                "key": "counterparty_fullname",
+                "mappings": [
+                  {
+                    "value": "{{purchase.client.full_name}}"
+                  },
+                  {
+                    "value": "ND"
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "GET_FIRST_NON_EMPTY_STRING"
+                  }
+                ]
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              }
+            ]
+          }
+        ],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      }
+    },
+    "responseMapping": {
+      "body": {
+        "mappings": [
+          {
+            "key": "code",
+            "value": "{{pspResponse2.id}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_NULL"
+              },
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": false,
+                      "to": "success"
+                    }
+                  ],
+                  "defaultValue": "fail"
+                }
+              }
+            ]
+          },
+          {
+            "key": "status",
+            "value": "{{pspResponse2.id}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_NULL"
+              },
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": false,
+                      "to": "payment_in_process"
+                    }
+                  ],
+                  "defaultValue": "payment_failed"
+                }
+              }
+            ]
+          },
+          {
+            "key": "message",
+            "mappings": [
+              {
+                "value": "{{pspResponse2.message}}"
+              },
+              {
+                "value": "{{pspResponse2.error_description}}"
+              },
+              {
+                "value": ""
+              }
+            ],
+            "operations": [
+              {
+                "name": "GET_FIRST_NON_EMPTY_STRING"
+              }
+            ]
+          },
+          {
+            "key": "counterpartyId",
+            "value": "{{pspResponse2.id}}",
+            "storeIn": "cp",
+            "hidden": true
+          }
+        ],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "requestMapping": {
+      "method": "POST",
+      "url": {
+        "mappings": [
+          {
+            "value": "https://api.cobre.co/v1/money_movements"
+          }
+        ],
+        "operations": [
+          {
+            "name": "LIST_VALUE_JOIN"
+          }
+        ]
+      },
+      "headers": {
+        "mappings": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "required": true
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "{{bankTransaction.tempObject.authToken}}",
+            "required": true
+          },
+          {
+            "key": "idempotency",
+            "value": "{{purchase.purchaseId}}"
+          }
+        ],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      },
+      "body": {
+        "mappings": [
+          {
+            "key": "source_id",
+            "value": "{{store.cp.counterpartyId}}"
+          },
+          {
+            "key": "destination_id",
+            "value": "{{bankTransaction.usedAuthKey}}",
+            "operations": [
+              {
+                "name": "SPLIT_STRING",
+                "params": {
+                  "delimiter": "##"
+                }
+              },
+              {
+                "name": "GET_ELEMENT_AT_INDEX",
+                "params": {
+                  "index": 2
+                }
+              }
+            ],
+            "required": true
+          },
+          {
+            "key": "amount",
+            "mappings": [
+              {
+                "value": "{{purchase.fx_Amount}}",
+                "operations": [
+                  {
+                    "name": "STRING_TO_DOUBLE"
+                  }
+                ]
+              },
+              {
+                "value": "100",
+                "operations": [
+                  {
+                    "name": "STRING_TO_DOUBLE"
+                  }
+                ]
+              }
+            ],
+            "operations": [
+              {
+                "name": "LIST_VALUE_MULTIPLY"
+              },
+              {
+                "name": "DOUBLE_TO_FLOOR"
+              }
+            ]
+          },
+          {
+            "key": "external_id",
+            "value": "{{purchase.purchaseId}}"
+          },
+          {
+            "key": "metadata",
+            "mappings": [
+              {
+                "key": "r2p_rail",
+                "value": "breb_key"
+              },
+              {
+                "key": "description_to_payer",
+                "mappings": [
+                  {
+                    "value": "{{bankTransaction.product_description}}"
+                  },
+                  {
+                    "value": "{{purchase.purchaseId}}"
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "GET_FIRST_NON_EMPTY_STRING"
+                  },
+                  {
+                    "name": "SUB_STRING",
+                    "params": {
+                      "fromIndex": 0,
+                      "toIndex": 256
+                    }
+                  }
+                ]
+              },
+              {
+                "key": "description_to_payee",
+                "mappings": [
+                  {
+                    "value": "{{purchase.merchantDescriptor}}"
+                  },
+                  {
+                    "mappings": [
+                      {
+                        "value": "{{purchase.purchaseId}}"
+                      },
+                      {
+                        "value": " payment"
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "LIST_VALUE_JOIN"
+                      }
+                    ]
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "GET_FIRST_NON_EMPTY_STRING"
+                  },
+                  {
+                    "name": "SUB_STRING",
+                    "params": {
+                      "fromIndex": 0,
+                      "toIndex": 256
+                    }
+                  }
+                ]
+              },
+              {
+                "key": "valid_until",
+                "mappings": [
+                  {
+                    "value": "{{purchase.purchase.expireInMin}}"
+                  },
+                  {
+                    "value": "30"
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "GET_FIRST_NON_EMPTY_STRING"
+                  },
+                  {
+                    "name": "GENERATE_DATETIME",
+                    "params": {
+                      "offsetUnit": "MINUTES"
+                    }
+                  }
+                ]
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              }
+            ]
+          }
+        ],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      }
+    },
+    "responseMapping": {
+      "body": {
+        "mappings": [
+          {
+            "key": "isMMFailed",
+            "value": "{{pspResponse3.id}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_NULL"
+              }
+            ],
+            "storeIn": "mmResult",
+            "hidden": true
+          },
+          {
+            "key": "code",
+            "value": "{{store.mmResult.isMMFailed}}",
+            "operations": [
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": false,
+                      "to": "success"
+                    }
+                  ],
+                  "defaultValue": "fail"
+                }
+              }
+            ]
+          },
+          {
+            "key": "status",
+            "value": "{{store.mmResult.isMMFailed}}",
+            "operations": [
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": false,
+                      "to": "payment_in_process"
+                    }
+                  ],
+                  "defaultValue": "payment_failed"
+                }
+              }
+            ]
+          },
+          {
+            "key": "pspTransactionId",
+            "value": "{{pspResponse3.id}}"
+          },
+          {
+            "key": "expireInMin",
+            "mappings": [
+              {
+                "value": "{{purchase.purchase.expireInMin}}"
+              },
+              {
+                "value": "30"
+              }
+            ],
+            "operations": [
+              {
+                "name": "GET_FIRST_NON_EMPTY_STRING"
+              }
+            ]
+          },
+          {
+            "key": "tempObjectThird",
+            "skipIf": "{{store.mmResult.isMMFailed}}",
+            "mappings": [
+              {
+                "key": "page",
+                "mappings": [
+                  {
+                    "key": "title",
+                    "value": "Pay with Bre-B"
+                  },
+                  {
+                    "key": "description",
+                    "value": "Send the exact amount to this Bre-B key from your bank or wallet app, then confirm once paid."
+                  },
+                  {
+                    "key": "layout",
+                    "mappings": [
+                      {
+                        "key": "bodyStyle",
+                        "value": "background:#26135a;align-items:flex-start;justify-content:flex-start;overflow-y:auto;"
+                      },
+                      {
+                        "key": "wrapperClass",
+                        "value": "page-centered"
+                      },
+                      {
+                        "key": "containerClass",
+                        "value": "payment-card"
+                      },
+                      {
+                        "key": "containerStyle",
+                        "value": "width:min(100%,440px);margin:0 auto;"
+                      },
+                      {
+                        "key": "wrapperStyle",
+                        "value": "min-height:auto;width:100%;padding:28px 16px 24px;box-sizing:border-box;justify-content:flex-start;"
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "KEY_VALUE_LIST_TO_OBJECT"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "footer",
+                    "mappings": [
+                      {
+                        "key": "footerClass",
+                        "value": "page-footer"
+                      },
+                      {
+                        "key": "footerHtml",
+                        "value": "<div class='footer-row'><img src='/images/paysecure-payment.png' class='footer-icon' /></div>"
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "KEY_VALUE_LIST_TO_OBJECT"
+                      }
+                    ]
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "KEY_VALUE_LIST_TO_OBJECT"
+                  }
+                ]
+              },
+              {
+                "key": "fields",
+                "mappings": [
+                  {
+                    "mappings": [
+                      {
+                        "key": "id",
+                        "value": "cardHeader"
+                      },
+                      {
+                        "key": "name",
+                        "value": "cardHeader"
+                      },
+                      {
+                        "key": "inputType",
+                        "value": "STATICTEXT"
+                      },
+                      {
+                        "key": "dataType",
+                        "value": "STRING"
+                      },
+                      {
+                        "key": "content",
+                        "value": "Bre-B payment details"
+                      },
+                      {
+                        "key": "ui",
+                        "mappings": [
+                          {
+                            "key": "uiClass",
+                            "value": "crypto-card-header"
+                          },
+                          {
+                            "key": "uiStyle",
+                            "value": "font-size:18px;justify-content:center;"
+                          }
+                        ],
+                        "operations": [
+                          {
+                            "name": "KEY_VALUE_LIST_TO_OBJECT"
+                          }
+                        ]
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "KEY_VALUE_LIST_TO_OBJECT"
+                      }
+                    ]
+                  },
+                  {
+                    "mappings": [
+                      {
+                        "key": "id",
+                        "value": "brebKey"
+                      },
+                      {
+                        "key": "name",
+                        "value": "brebKey"
+                      },
+                      {
+                        "key": "label",
+                        "value": "Bre-B key"
+                      },
+                      {
+                        "key": "inputType",
+                        "value": "STATICHTML"
+                      },
+                      {
+                        "key": "dataType",
+                        "value": "STRING"
+                      },
+                      {
+                        "key": "required",
+                        "value": "false"
+                      },
+                      {
+                        "key": "content",
+                        "mappings": [
+                          {
+                            "value": "<div style=\"margin-bottom:16px;\">"
+                          },
+                          {
+                            "value": "<div style=\"font-size:13px;font-weight:700;color:#111827;margin-bottom:7px;\">Bre-B key</div>"
+                          },
+                          {
+                            "value": "<div style=\"display:flex;align-items:center;gap:10px;min-height:46px;border:1px solid #E5E7EB;border-radius:10px;background:#F9FAFB;padding:11px 12px;box-sizing:border-box;\">"
+                          },
+                          {
+                            "value": "<span style=\"flex:1;font-size:15px;font-weight:600;color:#111827;word-break:break-word;line-height:1.35;\">"
+                          },
+                          {
+                            "mappings": [
+                              {
+                                "value": "{{pspResponse3.metadata.key_value}}"
+                              },
+                              {
+                                "value": ""
+                              }
+                            ],
+                            "operations": [
+                              {
+                                "name": "GET_FIRST_NON_EMPTY_STRING"
+                              }
+                            ]
+                          },
+                          {
+                            "value": "</span>"
+                          },
+                          {
+                            "value": "<button type=\"button\" aria-label=\"Copy Bre-B key\" style=\"flex:0 0 auto;width:34px;height:34px;border:0;border-radius:8px;background:#EEF2FF;display:flex;align-items:center;justify-content:center;cursor:pointer;\" onclick=\"(function(btn){var row=btn.parentElement;var text=row.querySelector('span').innerText||'';navigator.clipboard.writeText(text).then(function(){var old=btn.innerHTML;btn.innerHTML='✓';setTimeout(function(){btn.innerHTML=old;},900);});})(this)\"><img src=\"/images/copy-Icons.svg\" style=\"width:18px;height:18px;object-fit:contain;filter:brightness(0);\" /></button>"
+                          },
+                          {
+                            "value": "</div></div>"
+                          }
+                        ],
+                        "operations": [
+                          {
+                            "name": "LIST_VALUE_JOIN"
+                          }
+                        ]
+                      },
+                      {
+                        "key": "ui",
+                        "mappings": [
+                          {
+                            "key": "uiStyle",
+                            "value": "margin-bottom:0;"
+                          }
+                        ],
+                        "operations": [
+                          {
+                            "name": "KEY_VALUE_LIST_TO_OBJECT"
+                          }
+                        ]
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "KEY_VALUE_LIST_TO_OBJECT"
+                      }
+                    ]
+                  },
+                  {
+                    "mappings": [
+                      {
+                        "key": "id",
+                        "value": "amount"
+                      },
+                      {
+                        "key": "name",
+                        "value": "amount"
+                      },
+                      {
+                        "key": "label",
+                        "value": "Amount"
+                      },
+                      {
+                        "key": "inputType",
+                        "value": "STATICHTML"
+                      },
+                      {
+                        "key": "dataType",
+                        "value": "STRING"
+                      },
+                      {
+                        "key": "required",
+                        "value": "false"
+                      },
+                      {
+                        "key": "content",
+                        "mappings": [
+                          {
+                            "value": "<div style=\"margin-bottom:16px;\">"
+                          },
+                          {
+                            "value": "<div style=\"font-size:13px;font-weight:700;color:#111827;margin-bottom:7px;\">Amount</div>"
+                          },
+                          {
+                            "value": "<div style=\"display:flex;align-items:center;gap:10px;min-height:46px;border:1px solid #E5E7EB;border-radius:10px;background:#F9FAFB;padding:11px 12px;box-sizing:border-box;\">"
+                          },
+                          {
+                            "value": "<span style=\"flex:1;font-size:15px;font-weight:600;color:#111827;word-break:break-word;line-height:1.35;\">"
+                          },
+                          {
+                            "mappings": [
+                              {
+                                "value": "{{purchase.fx_Amount}}"
+                              }
+                            ],
+                            "operations": [
+                              {
+                                "name": "GET_FIRST_NON_EMPTY_STRING"
+                              }
+                            ]
+                          },
+                          {
+                            "value": "</span>"
+                          },
+                          {
+                            "value": "</div></div>"
+                          }
+                        ],
+                        "operations": [
+                          {
+                            "name": "LIST_VALUE_JOIN"
+                          }
+                        ]
+                      },
+                      {
+                        "key": "ui",
+                        "mappings": [
+                          {
+                            "key": "uiStyle",
+                            "value": "margin-bottom:0;"
+                          }
+                        ],
+                        "operations": [
+                          {
+                            "name": "KEY_VALUE_LIST_TO_OBJECT"
+                          }
+                        ]
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "KEY_VALUE_LIST_TO_OBJECT"
+                      }
+                    ]
+                  },
+                  {
+                    "mappings": [
+                      {
+                        "key": "id",
+                        "value": "currency"
+                      },
+                      {
+                        "key": "name",
+                        "value": "currency"
+                      },
+                      {
+                        "key": "label",
+                        "value": "Currency"
+                      },
+                      {
+                        "key": "inputType",
+                        "value": "STATICHTML"
+                      },
+                      {
+                        "key": "dataType",
+                        "value": "STRING"
+                      },
+                      {
+                        "key": "required",
+                        "value": "false"
+                      },
+                      {
+                        "key": "content",
+                        "mappings": [
+                          {
+                            "value": "<div style=\"margin-bottom:16px;\">"
+                          },
+                          {
+                            "value": "<div style=\"font-size:13px;font-weight:700;color:#111827;margin-bottom:7px;\">Currency</div>"
+                          },
+                          {
+                            "value": "<div style=\"display:flex;align-items:center;gap:10px;min-height:46px;border:1px solid #E5E7EB;border-radius:10px;background:#F9FAFB;padding:11px 12px;box-sizing:border-box;\">"
+                          },
+                          {
+                            "value": "<span style=\"flex:1;font-size:15px;font-weight:600;color:#111827;word-break:break-word;line-height:1.35;\">"
+                          },
+                          {
+                            "mappings": [
+                              {
+                                "value": "{{purchase.fx_Currency}}"
+                              }
+                            ],
+                            "operations": [
+                              {
+                                "name": "GET_FIRST_NON_EMPTY_STRING"
+                              }
+                            ]
+                          },
+                          {
+                            "value": "</span>"
+                          },
+                          {
+                            "value": "</div></div>"
+                          }
+                        ],
+                        "operations": [
+                          {
+                            "name": "LIST_VALUE_JOIN"
+                          }
+                        ]
+                      },
+                      {
+                        "key": "ui",
+                        "mappings": [
+                          {
+                            "key": "uiStyle",
+                            "value": "margin-bottom:0;"
+                          }
+                        ],
+                        "operations": [
+                          {
+                            "name": "KEY_VALUE_LIST_TO_OBJECT"
+                          }
+                        ]
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "KEY_VALUE_LIST_TO_OBJECT"
+                      }
+                    ]
+                  },
+                  {
+                    "mappings": [
+                      {
+                        "key": "id",
+                        "value": "expiryTimer"
+                      },
+                      {
+                        "key": "name",
+                        "value": "expiryTimer"
+                      },
+                      {
+                        "key": "inputType",
+                        "value": "EXPIRY_TIMER"
+                      },
+                      {
+                        "key": "dataType",
+                        "value": "STRING"
+                      },
+                      {
+                        "key": "expiryTimer",
+                        "mappings": [
+                          {
+                            "key": "message",
+                            "value": "Payment Expires In"
+                          },
+                          {
+                            "key": "durationSeconds",
+                            "mappings": [
+                              {
+                                "mappings": [
+                                  {
+                                    "value": "{{purchase.purchase.expireInMin}}"
+                                  },
+                                  {
+                                    "value": "30"
+                                  }
+                                ],
+                                "operations": [
+                                  {
+                                    "name": "GET_FIRST_NON_EMPTY_STRING"
+                                  },
+                                  {
+                                    "name": "STRING_TO_INTEGER"
+                                  }
+                                ]
+                              },
+                              {
+                                "value": "60"
+                              }
+                            ],
+                            "operations": [
+                              {
+                                "name": "LIST_VALUE_MULTIPLY"
+                              },
+                              {
+                                "name": "DOUBLE_TO_FLOOR"
+                              }
+                            ]
+                          }
+                        ],
+                        "operations": [
+                          {
+                            "name": "KEY_VALUE_LIST_TO_OBJECT"
+                          }
+                        ]
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "KEY_VALUE_LIST_TO_OBJECT"
+                      }
+                    ]
+                  },
+                  {
+                    "mappings": [
+                      {
+                        "key": "id",
+                        "value": "paidBtn"
+                      },
+                      {
+                        "key": "name",
+                        "value": "paidBtn"
+                      },
+                      {
+                        "key": "inputType",
+                        "value": "STATICHTML"
+                      },
+                      {
+                        "key": "dataType",
+                        "value": "STRING"
+                      },
+                      {
+                        "key": "content",
+                        "value": "<button type=\"button\" style=\"width:100%;height:52px;border:0;border-radius:12px;background:#5B2DBF;color:#FFFFFF;font-size:15px;font-weight:800;letter-spacing:0;box-shadow:0 12px 24px rgba(91,45,191,.28);cursor:pointer;\">Paid</button>"
+                      },
+                      {
+                        "key": "required",
+                        "value": "false"
+                      },
+                      {
+                        "key": "ui",
+                        "mappings": [
+                          {
+                            "key": "uiStyle",
+                            "value": "display:inline-block;width:calc(50% - 6px);margin-top:18px;margin-bottom:0;vertical-align:top;"
+                          }
+                        ],
+                        "operations": [
+                          {
+                            "name": "KEY_VALUE_LIST_TO_OBJECT"
+                          }
+                        ]
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "KEY_VALUE_LIST_TO_OBJECT"
+                      }
+                    ]
+                  },
+                  {
+                    "mappings": [
+                      {
+                        "key": "id",
+                        "value": "cancelBtn"
+                      },
+                      {
+                        "key": "name",
+                        "value": "cancelBtn"
+                      },
+                      {
+                        "key": "inputType",
+                        "value": "STATICHTML"
+                      },
+                      {
+                        "key": "dataType",
+                        "value": "STRING"
+                      },
+                      {
+                        "key": "content",
+                        "value": "<button type=\"button\" style=\"width:100%;height:52px;border:0;border-radius:12px;background:#EEF1F6;color:#344054;font-size:15px;font-weight:800;letter-spacing:0;box-shadow:inset 0 0 0 1px #D5DAE3;cursor:pointer;\">Cancel</button>"
+                      },
+                      {
+                        "key": "required",
+                        "value": "false"
+                      },
+                      {
+                        "key": "ui",
+                        "mappings": [
+                          {
+                            "key": "uiStyle",
+                            "value": "display:inline-block;width:calc(50% - 6px);margin-top:18px;margin-left:12px;margin-bottom:0;vertical-align:top;"
+                          }
+                        ],
+                        "operations": [
+                          {
+                            "name": "KEY_VALUE_LIST_TO_OBJECT"
+                          }
+                        ]
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "KEY_VALUE_LIST_TO_OBJECT"
+                      }
+                    ]
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "MAP_LIST_TO_VALUE_LIST"
+                  }
+                ]
+              },
+              {
+                "key": "submitUri",
+                "value": "three3dsverication/submit"
+              },
+              {
+                "key": "apiCallActions",
+                "mappings": [
+                  {
+                    "mappings": [
+                      {
+                        "key": "trigger",
+                        "value": "BUTTON_CLICK"
+                      },
+                      {
+                        "key": "buttonKey",
+                        "value": "paidBtn"
+                      },
+                      {
+                        "key": "api",
+                        "value": "SUBMIT_FORM"
+                      },
+                      {
+                        "key": "additionalData",
+                        "mappings": [
+                          {
+                            "key": "actionCode",
+                            "value": "paid"
+                          }
+                        ],
+                        "operations": [
+                          {
+                            "name": "KEY_VALUE_LIST_TO_OBJECT"
+                          }
+                        ]
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "KEY_VALUE_LIST_TO_OBJECT"
+                      }
+                    ]
+                  },
+                  {
+                    "mappings": [
+                      {
+                        "key": "trigger",
+                        "value": "BUTTON_CLICK"
+                      },
+                      {
+                        "key": "buttonKey",
+                        "value": "cancelBtn"
+                      },
+                      {
+                        "key": "api",
+                        "value": "SUBMIT_FORM"
+                      },
+                      {
+                        "key": "additionalData",
+                        "mappings": [
+                          {
+                            "key": "actionCode",
+                            "value": "cancel"
+                          }
+                        ],
+                        "operations": [
+                          {
+                            "name": "KEY_VALUE_LIST_TO_OBJECT"
+                          }
+                        ]
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "KEY_VALUE_LIST_TO_OBJECT"
+                      }
+                    ]
+                  },
+                  {
+                    "mappings": [
+                      {
+                        "key": "trigger",
+                        "value": "INTERVAL"
+                      },
+                      {
+                        "key": "intervalMs",
+                        "mappings": [
+                          {
+                            "mappings": [
+                              {
+                                "value": "{{purchase.purchase.expireInMin}}"
+                              },
+                              {
+                                "value": "30"
+                              }
+                            ],
+                            "operations": [
+                              {
+                                "name": "GET_FIRST_NON_EMPTY_STRING"
+                              },
+                              {
+                                "name": "STRING_TO_INTEGER"
+                              }
+                            ]
+                          },
+                          {
+                            "value": "60000"
+                          }
+                        ],
+                        "operations": [
+                          {
+                            "name": "LIST_VALUE_MULTIPLY"
+                          },
+                          {
+                            "name": "DOUBLE_TO_FLOOR"
+                          }
+                        ]
+                      },
+                      {
+                        "key": "api",
+                        "value": "SUBMIT_FORM"
+                      },
+                      {
+                        "key": "additionalData",
+                        "mappings": [
+                          {
+                            "key": "actionCode",
+                            "value": "timer"
+                          }
+                        ],
+                        "operations": [
+                          {
+                            "name": "KEY_VALUE_LIST_TO_OBJECT"
+                          }
+                        ]
+                      }
+                    ],
+                    "operations": [
+                      {
+                        "name": "KEY_VALUE_LIST_TO_OBJECT"
+                      }
+                    ]
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "MAP_LIST_TO_VALUE_LIST"
+                  }
+                ]
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              }
+            ]
+          },
+          {
+            "key": "dynamicPayinDetail",
+            "skipIf": "{{store.mmResult.isMMFailed}}",
+            "mappings": [
+              {
+                "key": "breb_key",
+                "mappings": [
+                  {
+                    "value": "{{pspResponse3.metadata.key_value}}"
+                  },
+                  {
+                    "value": ""
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "GET_FIRST_NON_EMPTY_STRING"
+                  }
+                ]
+              },
+              {
+                "key": "transaction_expiry",
+                "mappings": [
+                  {
+                    "value": "{{pspResponse3.metadata.valid_until}}"
+                  },
+                  {
+                    "value": ""
+                  }
+                ],
+                "operations": [
+                  {
+                    "name": "GET_FIRST_NON_EMPTY_STRING"
+                  }
+                ]
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              }
+            ]
+          },
+          {
+            "key": "redirectUrl",
+            "skipIf": "{{store.mmResult.isMMFailed}}",
+            "mappings": [
+              {
+                "value": "/showProvider/details/"
+              },
+              {
+                "value": "{{purchase.purchaseId}}"
+              }
+            ],
+            "operations": [
+              {
+                "name": "LIST_VALUE_JOIN"
+              }
+            ]
+          }
+        ],
+        "operations": [
+          {
+            "name": "KEY_VALUE_LIST_TO_OBJECT"
+          }
+        ]
+      }
+    }
+  }
+]
