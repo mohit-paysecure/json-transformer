@@ -506,6 +506,13 @@
                 "operations": [
                   {
                     "name": "GET_FIRST_NON_EMPTY_STRING"
+                  },
+                  {
+                    "name": "SUB_STRING",
+                    "params": {
+                      "fromIndex": 0,
+                      "toIndex": 40
+                    }
                   }
                 ]
               },
