@@ -86,7 +86,26 @@
             "key": "status",
             "skipIf": "{{store.flow.purchaseMissing}}",
             "mappings": [
-              { "value": "{{webhookRequest.content.type}}" },
+              {
+                "value": "{{webhookRequest.content.type}}",
+                "operations": [
+                  {
+                    "name": "VALUE_MAPPER",
+                    "params": {
+                      "mappings": [
+                        { "from": "r2p_spei",    "to": "r2p_spei" },
+                        { "from": "spei_return", "to": "spei_return" },
+                        { "from": "spei",        "to": "payout" },
+                        { "from": "spei_card",   "to": "payout" },
+                        { "from": "fast_pay",    "to": "payout" },
+                        { "from": "ach",         "to": "payout" },
+                        { "from": "breb",        "to": "payout" }
+                      ],
+                      "defaultValue": "payin"
+                    }
+                  }
+                ]
+              },
               { "value": "_" },
               { "value": "{{webhookRequest.content.status.state}}" }
             ],
@@ -108,7 +127,14 @@
                     { "from": "r2p_spei_initiated",     "to": "payment_in_process" },
                     { "from": "r2p_spei_rejected",      "to": "payment_failed" },
                     { "from": "r2p_spei_failed",        "to": "payment_failed" },
-                    { "from": "r2p_spei_canceled",      "to": "payment_failed" }
+                    { "from": "r2p_spei_canceled",      "to": "payment_failed" },
+
+                    { "from": "payin_completed",        "to": "paid" },
+                    { "from": "payin_processing",       "to": "payment_in_process" },
+                    { "from": "payin_initiated",        "to": "payment_in_process" },
+                    { "from": "payin_rejected",         "to": "payment_failed" },
+                    { "from": "payin_failed",           "to": "payment_failed" },
+                    { "from": "payin_canceled",         "to": "payment_failed" }
                   ],
                   "defaultValue": "payment_in_process"
                 }
@@ -118,7 +144,26 @@
           {
             "key": "isNotFailState",
             "mappings": [
-              { "value": "{{webhookRequest.content.type}}" },
+              {
+                "value": "{{webhookRequest.content.type}}",
+                "operations": [
+                  {
+                    "name": "VALUE_MAPPER",
+                    "params": {
+                      "mappings": [
+                        { "from": "r2p_spei",    "to": "r2p_spei" },
+                        { "from": "spei_return", "to": "spei_return" },
+                        { "from": "spei",        "to": "payout" },
+                        { "from": "spei_card",   "to": "payout" },
+                        { "from": "fast_pay",    "to": "payout" },
+                        { "from": "ach",         "to": "payout" },
+                        { "from": "breb",        "to": "payout" }
+                      ],
+                      "defaultValue": "payin"
+                    }
+                  }
+                ]
+              },
               { "value": "_" },
               { "value": "{{webhookRequest.content.status.state}}" }
             ],
@@ -133,7 +178,10 @@
                     { "from": "spei_return_canceled", "to": "false" },
                     { "from": "r2p_spei_rejected",    "to": "false" },
                     { "from": "r2p_spei_failed",      "to": "false" },
-                    { "from": "r2p_spei_canceled",    "to": "false" }
+                    { "from": "r2p_spei_canceled",    "to": "false" },
+                    { "from": "payin_rejected",       "to": "false" },
+                    { "from": "payin_failed",         "to": "false" },
+                    { "from": "payin_canceled",       "to": "false" }
                   ],
                   "defaultValue": "true"
                 }

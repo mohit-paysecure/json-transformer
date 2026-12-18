@@ -22,6 +22,12 @@
                 "value": "{{webhookRequest.data.idempotencyKey}}"
               },
               {
+                "value": "{{webhookRequest.data.rawCustomerId}}"
+              },
+              {
+                "value": "{{webhookRequest.data.customerId}}"
+              },
+              {
                 "value": ""
               }
             ],
@@ -43,6 +49,45 @@
             ]
           },
           {
+            "key": "pspIdPrimary",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "mappings": [
+              {
+                "value": "{{webhookRequest.data.id}}"
+              },
+              {
+                "value": "{{webhookRequest.data.paymentId}}"
+              },
+              {
+                "value": ""
+              }
+            ],
+            "operations": [
+              {
+                "name": "GET_FIRST_NON_EMPTY_STRING"
+              }
+            ]
+          },
+          {
+            "key": "pspIdSecondary",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "mappings": [
+              {
+                "value": "{{webhookRequest.data.signature}}"
+              },
+              {
+                "value": ""
+              }
+            ],
+            "operations": [
+              {
+                "name": "GET_FIRST_NON_EMPTY_STRING"
+              }
+            ]
+          },
+          {
             "key": "transactionContext",
             "hidden": true,
             "storeIn": "approvelyWebhook",
@@ -54,13 +99,7 @@
                     "value": "{{store.approvelyWebhook.ourId}}"
                   },
                   {
-                    "value": "{{webhookRequest.data.id}}"
-                  },
-                  {
-                    "value": "{{webhookRequest.data.paymentId}}"
-                  },
-                  {
-                    "value": "{{webhookRequest.data.signature}}"
+                    "value": "{{store.approvelyWebhook.pspIdPrimary}}"
                   },
                   {
                     "value": ""
@@ -101,6 +140,256 @@
               },
               {
                 "name": "GET_TRANSACTION_CONTEXT_BY_ID"
+              }
+            ]
+          },
+          {
+            "key": "primaryContextMissing",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "value": "{{store.approvelyWebhook.transactionContext.bankTransaction}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_NULL"
+              }
+            ]
+          },
+          {
+            "key": "primaryContextFound",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "value": "{{store.approvelyWebhook.primaryContextMissing}}",
+            "operations": [
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": true,
+                      "to": false
+                    },
+                    {
+                      "from": false,
+                      "to": true
+                    }
+                  ],
+                  "defaultValue": false
+                }
+              }
+            ]
+          },
+          {
+            "key": "transactionContextByPspId",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "skipIf": "{{store.approvelyWebhook.primaryContextFound}}",
+            "mappings": [
+              {
+                "key": "id",
+                "value": "{{store.approvelyWebhook.pspIdPrimary}}"
+              },
+              {
+                "key": "idType",
+                "value": "pspTransactionId"
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              },
+              {
+                "name": "GET_TRANSACTION_CONTEXT_BY_ID"
+              }
+            ]
+          },
+          {
+            "key": "pspIdContextMissing",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "value": "{{store.approvelyWebhook.transactionContextByPspId.bankTransaction}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_NULL"
+              }
+            ]
+          },
+          {
+            "key": "anyContextOrderId",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "mappings": [
+              {
+                "value": "{{store.approvelyWebhook.transactionContext.bankTransaction.orderId}}"
+              },
+              {
+                "value": "{{store.approvelyWebhook.transactionContextByPspId.bankTransaction.orderId}}"
+              },
+              {
+                "value": ""
+              }
+            ],
+            "operations": [
+              {
+                "name": "GET_FIRST_NON_EMPTY_STRING"
+              }
+            ]
+          },
+          {
+            "key": "anyContextMissing",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "value": "{{store.approvelyWebhook.anyContextOrderId}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_EMPTY"
+              }
+            ]
+          },
+          {
+            "key": "anyContextFound",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "value": "{{store.approvelyWebhook.anyContextMissing}}",
+            "operations": [
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": true,
+                      "to": false
+                    },
+                    {
+                      "from": false,
+                      "to": true
+                    }
+                  ],
+                  "defaultValue": false
+                }
+              }
+            ]
+          },
+          {
+            "key": "transactionContextFallback",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "skipIf": "{{store.approvelyWebhook.anyContextFound}}",
+            "mappings": [
+              {
+                "key": "id",
+                "value": "{{store.approvelyWebhook.pspIdSecondary}}"
+              },
+              {
+                "key": "idType",
+                "value": "pspTransactionId"
+              }
+            ],
+            "operations": [
+              {
+                "name": "KEY_VALUE_LIST_TO_OBJECT"
+              },
+              {
+                "name": "GET_TRANSACTION_CONTEXT_BY_ID"
+              }
+            ]
+          },
+          {
+            "key": "fallbackContextMissing",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "value": "{{store.approvelyWebhook.transactionContextFallback.bankTransaction}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_NULL"
+              }
+            ]
+          },
+          {
+            "key": "primaryPurchaseMissing",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "value": "{{store.approvelyWebhook.transactionContext.purchase}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_NULL"
+              }
+            ]
+          },
+          {
+            "key": "fallbackPurchaseMissing",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "value": "{{store.approvelyWebhook.transactionContextFallback.purchase}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_NULL"
+              }
+            ]
+          },
+          {
+            "key": "pspIdPurchaseMissing",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "value": "{{store.approvelyWebhook.transactionContextByPspId.purchase}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_NULL"
+              }
+            ]
+          },
+          {
+            "key": "primaryAppliedPaymentMethod",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "skipIf": "{{store.approvelyWebhook.primaryPurchaseMissing}}",
+            "value": "{{store.approvelyWebhook.transactionContext.purchase.appliedPaymentMethod}}"
+          },
+          {
+            "key": "fallbackAppliedPaymentMethod",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "skipIf": "{{store.approvelyWebhook.fallbackPurchaseMissing}}",
+            "value": "{{store.approvelyWebhook.transactionContextFallback.purchase.appliedPaymentMethod}}"
+          },
+          {
+            "key": "pspIdAppliedPaymentMethod",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "skipIf": "{{store.approvelyWebhook.pspIdPurchaseMissing}}",
+            "value": "{{store.approvelyWebhook.transactionContextByPspId.purchase.appliedPaymentMethod}}"
+          },
+          {
+            "key": "appliedPaymentMethod",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "mappings": [
+              {
+                "value": "{{store.approvelyWebhook.primaryAppliedPaymentMethod}}"
+              },
+              {
+                "value": "{{store.approvelyWebhook.pspIdAppliedPaymentMethod}}"
+              },
+              {
+                "value": "{{store.approvelyWebhook.fallbackAppliedPaymentMethod}}"
+              },
+              {
+                "value": ""
+              }
+            ],
+            "operations": [
+              {
+                "name": "GET_FIRST_NON_EMPTY_STRING"
+              }
+            ]
+          },
+          {
+            "key": "appliedPaymentMethodMissing",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "value": "{{store.approvelyWebhook.appliedPaymentMethod}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_EMPTY"
               }
             ]
           },
@@ -182,6 +471,30 @@
             ]
           },
           {
+            "key": "authKey",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "mappings": [
+              {
+                "value": "{{store.approvelyWebhook.transactionContext.bankTransaction.usedAuthKey}}"
+              },
+              {
+                "value": "{{store.approvelyWebhook.transactionContextByPspId.bankTransaction.usedAuthKey}}"
+              },
+              {
+                "value": "{{store.approvelyWebhook.transactionContextFallback.bankTransaction.usedAuthKey}}"
+              },
+              {
+                "value": "NO_AUTH_KEY"
+              }
+            ],
+            "operations": [
+              {
+                "name": "GET_FIRST_NON_EMPTY_STRING"
+              }
+            ]
+          },
+          {
             "key": "generatedSignature",
             "mappings": [
               {
@@ -210,7 +523,7 @@
                 ],
                 "mappings": [
                   {
-                    "value": "{{store.approvelyWebhook.transactionContext.bankTransaction.usedAuthKey}}"
+                    "value": "{{store.approvelyWebhook.authKey}}"
                   },
                   {
                     "value": "NO_AUTH_KEY"
@@ -251,6 +564,24 @@
                 "value": "{{store.approvelyWebhook.transactionContext.bankTransaction.orderId}}"
               },
               {
+                "value": "{{store.approvelyWebhook.transactionContextByPspId.purchase.purchaseId}}"
+              },
+              {
+                "value": "{{store.approvelyWebhook.transactionContextByPspId.payout.payoutId}}"
+              },
+              {
+                "value": "{{store.approvelyWebhook.transactionContextByPspId.bankTransaction.orderId}}"
+              },
+              {
+                "value": "{{store.approvelyWebhook.transactionContextFallback.purchase.purchaseId}}"
+              },
+              {
+                "value": "{{store.approvelyWebhook.transactionContextFallback.payout.payoutId}}"
+              },
+              {
+                "value": "{{store.approvelyWebhook.transactionContextFallback.bankTransaction.orderId}}"
+              },
+              {
                 "value": "{{store.approvelyWebhook.ourId}}"
               },
               {
@@ -272,19 +603,92 @@
             "value": "{{store.approvelyWebhook.resolvedOrderId}}"
           },
           {
-            "_comment": "The trailing literal is required, not cosmetic: a KYC event has none of these three keys, every child resolves to null and is dropped, and GET_FIRST_NON_EMPTY_STRING throws \"Input list cannot be null.\" on an empty list -- killing the whole transform before kycStatus is built.",
-            "key": "hasPspTxnId",
+            "key": "passiveSubtotalCents",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "skipIf": "{{store.approvelyWebhook.appliedPaymentMethodMissing}}",
+            "value": "{{webhookRequest.data.settlementTotals.subtotal.cents}}"
+          },
+          {
+            "key": "subtotalMissing",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "value": "{{store.approvelyWebhook.passiveSubtotalCents}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_EMPTY"
+              }
+            ]
+          },
+          {
+            "key": "amtCentsRaw",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "skipIf": "{{store.approvelyWebhook.subtotalMissing}}",
+            "mappings": [
+              {
+                "value": "{{webhookRequest.data.settlementTotals.subtotal.cents}}"
+              },
+              {
+                "value": "{{webhookRequest.data.settlementTotals.merchantPaidFees.cents}}"
+              }
+            ],
+            "operations": [
+              {
+                "name": "LIST_VALUE_DECIMAL_ADD"
+              }
+            ]
+          },
+          {
+            "key": "isCentsMissing",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "value": "{{store.approvelyWebhook.amtCentsRaw}}",
+            "operations": [
+              {
+                "name": "CHECK_IF_EMPTY"
+              }
+            ]
+          },
+          {
+            "key": "receivedFromCents",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "skipIf": "{{store.approvelyWebhook.isCentsMissing}}",
+            "mappings": [
+              {
+                "value": "{{store.approvelyWebhook.amtCentsRaw}}",
+                "operations": [
+                  {
+                    "name": "STRING_TO_DOUBLE"
+                  }
+                ]
+              },
+              {
+                "value": "0.01",
+                "operations": [
+                  {
+                    "name": "STRING_TO_DOUBLE"
+                  }
+                ]
+              }
+            ],
+            "operations": [
+              {
+                "name": "LIST_VALUE_MULTIPLY"
+              }
+            ]
+          },
+          {
+            "key": "isAmountMissing",
             "hidden": true,
             "storeIn": "approvelyWebhook",
             "mappings": [
               {
-                "value": "{{webhookRequest.data.id}}"
+                "value": "{{store.approvelyWebhook.receivedFromCents}}"
               },
               {
-                "value": "{{webhookRequest.data.paymentId}}"
-              },
-              {
-                "value": "{{webhookRequest.data.signature}}"
+                "value": "{{webhookRequest.data.actualAmountUSD}}"
               },
               {
                 "value": ""
@@ -300,17 +704,95 @@
             ]
           },
           {
-            "key": "pspTransactionId",
-            "skipIf": "{{store.approvelyWebhook.hasPspTxnId}}",
+            "key": "receivedAmount",
+            "skipIf": "{{store.approvelyWebhook.isAmountMissing}}",
             "mappings": [
               {
-                "value": "{{webhookRequest.data.id}}"
+                "value": "{{store.approvelyWebhook.receivedFromCents}}"
               },
               {
-                "value": "{{webhookRequest.data.paymentId}}"
+                "value": "{{webhookRequest.data.actualAmountUSD}}"
               },
               {
-                "value": "{{webhookRequest.data.signature}}"
+                "value": ""
+              }
+            ],
+            "operations": [
+              {
+                "name": "GET_FIRST_NON_EMPTY_STRING"
+              }
+            ]
+          },
+          {
+            "key": "receivedCurrency",
+            "skipIf": "{{store.approvelyWebhook.isAmountMissing}}",
+            "mappings": [
+              {
+                "value": "{{webhookRequest.data.settlementTotals.total.currency}}"
+              },
+              {
+                "value": "{{webhookRequest.data.total.currency}}"
+              },
+              {
+                "value": "USD"
+              }
+            ],
+            "operations": [
+              {
+                "name": "GET_FIRST_NON_EMPTY_STRING"
+              }
+            ]
+          },
+          {
+            "key": "matchedPrimaryPspId",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "skipIf": "{{store.approvelyWebhook.primaryContextMissing}}",
+            "mappings": [
+              {
+                "value": "{{store.approvelyWebhook.pspIdPrimary}}"
+              },
+              {
+                "value": "{{store.approvelyWebhook.pspIdSecondary}}"
+              },
+              {
+                "value": ""
+              }
+            ],
+            "operations": [
+              {
+                "name": "GET_FIRST_NON_EMPTY_STRING"
+              }
+            ]
+          },
+          {
+            "key": "matchedSecondLookupPspId",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "skipIf": "{{store.approvelyWebhook.pspIdContextMissing}}",
+            "value": "{{store.approvelyWebhook.pspIdPrimary}}"
+          },
+          {
+            "key": "matchedFallbackPspId",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "skipIf": "{{store.approvelyWebhook.fallbackContextMissing}}",
+            "value": "{{store.approvelyWebhook.pspIdSecondary}}"
+          },
+          {
+            "key": "pspTransactionId",
+            "mappings": [
+              {
+                "value": "{{store.approvelyWebhook.matchedPrimaryPspId}}"
+              },
+              {
+                "value": "{{store.approvelyWebhook.matchedSecondLookupPspId}}"
+              },
+              {
+                "value": "{{store.approvelyWebhook.matchedFallbackPspId}}"
+              },
+              {
+                "value": ""
               }
             ],
             "operations": [
@@ -340,7 +822,6 @@
           {
             "_comment": "Coinflow KYC events. No defaultValue on purpose: every other eventType maps to null, null children are dropped, and CommonPayout only reads kycStatus when the key is present -- so no other webhook touches the customer.",
             "key": "kycStatus",
-            "value": "{{store.approvelyWebhook.eventTypeSafe}}",
             "operations": [
               {
                 "_comment": "VALUE_MAPPER matches with equals(), so the eventType is lowercased first and every \"from\" below is lowercase. eventTypeSafe always resolves (GFNES ends in \"UNKNOWN\"), so STRING_TO_LOWERCASE never sees the null it would throw on.",
@@ -365,35 +846,8 @@
                   ]
                 }
               }
-            ]
-          },
-          {
-            "key": "defaultStatus",
-            "hidden": true,
-            "storeIn": "approvelyWebhook",
-            "value": "{{store.approvelyWebhook.eventTypeSafe}}",
-            "operations": [
-              {
-                "name": "STRING_REPLACE",
-                "params": {
-                  "target": "^Withdraw.*$",
-                  "replacement": "WITHDRAW_EVENT",
-                  "occurrence": "REGEX_FIRST"
-                }
-              },
-              {
-                "name": "VALUE_MAPPER",
-                "params": {
-                  "mappings": [
-                    {
-                      "from": "WITHDRAW_EVENT",
-                      "to": "payout_in_process"
-                    }
-                  ],
-                  "defaultValue": "payment_in_process"
-                }
-              }
-            ]
+            ],
+            "value": "{{store.approvelyWebhook.eventTypeSafe}}"
           },
           {
             "_comment": "The signature scheme for the KYC branch in Main, which has no transaction to read a scheme off. Group 1 of the pattern is the timestamp, group 2 the signature, and the signed payload is the two joined by a dot -- the same thing signedPayload builds above. kycSecretIndex is the ## segment of mid_auth_key holding webhookValidationKey. Optional kycSignatureAlgorithm defaults to HmacSHA256.",
@@ -443,6 +897,54 @@
             ]
           },
           {
+            "key": "defaultStatus",
+            "hidden": true,
+            "storeIn": "approvelyWebhook",
+            "value": "{{store.approvelyWebhook.eventTypeSafe}}",
+            "operations": [
+              {
+                "name": "STRING_REPLACE",
+                "params": {
+                  "target": "^Withdraw.*$",
+                  "replacement": "WITHDRAW_EVENT",
+                  "occurrence": "REGEX_FIRST"
+                }
+              },
+              {
+                "name": "VALUE_MAPPER",
+                "params": {
+                  "mappings": [
+                    {
+                      "from": "WITHDRAW_EVENT",
+                      "to": "payout_in_process"
+                    }
+                  ],
+                  "defaultValue": "payment_in_process"
+                }
+              }
+            ]
+          },
+          {
+            "_comment": "PAYSECURE-8608: charged-back amount in cents. Main reads it only on chargeback statuses; below the charged amount means a partial chargeback, which is logged for the manual upload instead of applied.",
+            "key": "chargebackAmountMinor",
+            "mappings": [
+              {
+                "value": "{{webhookRequest.data.total.cents}}"
+              },
+              {
+                "value": "{{webhookRequest.data.settlementTotals.total.cents}}"
+              },
+              {
+                "value": ""
+              }
+            ],
+            "operations": [
+              {
+                "name": "GET_FIRST_NON_EMPTY_STRING"
+              }
+            ]
+          },
+          {
             "key": "status",
             "mappings": [
               {
@@ -459,6 +961,18 @@
                         {
                           "from": "Card Payment Authorized",
                           "to": "payment_in_process"
+                        },
+                        {
+                          "from": "Disbursed Funds",
+                          "to": "paid"
+                        },
+                        {
+                          "from": "Crypto Overpayment",
+                          "to": "paid"
+                        },
+                        {
+                          "from": "Crypto Underpayment",
+                          "to": "paid"
                         },
                         {
                           "from": "Card Payment Declined",
@@ -491,6 +1005,18 @@
                         {
                           "from": "Refund Failed",
                           "to": "refund_failed"
+                        },
+                        {
+                          "from": "Card Payment Chargeback Opened",
+                          "to": "chargeback_initiate"
+                        },
+                        {
+                          "from": "Card Payment Chargeback Lost",
+                          "to": "chargeback"
+                        },
+                        {
+                          "from": "Card Payment Chargeback Won",
+                          "to": "chargeback_failed"
                         },
                         {
                           "from": "ACH Initiated",
